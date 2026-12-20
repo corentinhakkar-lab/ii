@@ -20,7 +20,9 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<!-- Police non bloquante : la page s'affiche tout de suite (police système), Inter remplace dès qu'elle arrive. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <style>
 :root{
   --bg:#14100d;
@@ -37,18 +39,20 @@
 *{box-sizing:border-box}
 html{scrollbar-color:rgba(255,255,255,.22) transparent}
 body{margin:0;font-family:var(--fbody);font-size:15px;color:var(--txt);min-height:100vh;overflow-x:hidden;
-  background:var(--bg);
-  background-image:
+  background:var(--bg)}
+/* Fond sur un calque fixe plutôt que background-attachment:fixed : sur iOS Safari, « fixed » est ignoré
+   (les dégradés s'étiraient sur toute la hauteur de la page) et, ailleurs, il force un repaint à chaque scroll. */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(340px 260px at 15% 92%, rgba(255,178,92,.16), transparent 70%),
+    radial-gradient(1200px 800px at 50% 0%, rgba(255,255,255,.03), transparent 60%),
     radial-gradient(900px 700px at 12% 96%, rgba(232,140,64,.30), transparent 62%),
     radial-gradient(700px 560px at 4% 12%,  rgba(74,104,62,.34),  transparent 64%),
     radial-gradient(760px 640px at 96% 22%, rgba(70,96,128,.30),  transparent 64%),
     radial-gradient(560px 460px at 78% 92%, rgba(64,88,54,.26),   transparent 64%),
-    radial-gradient(1400px 900px at 50% 40%, rgba(46,36,28,.9),   #100c09);
-  background-attachment:fixed}
-body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(340px 260px at 15% 92%, rgba(255,178,92,.16), transparent 70%),
-    radial-gradient(1200px 800px at 50% 0%, rgba(255,255,255,.03), transparent 60%)}
+    radial-gradient(1400px 900px at 50% 40%, rgba(46,36,28,.9),   #100c09)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[role="button"]{cursor:pointer}
 #fx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8}
 main,header{position:relative;z-index:2}
 a{color:var(--acc)}
@@ -245,11 +249,19 @@ td.rwd:focus{background:rgba(245,200,110,.14);box-shadow:inset 0 0 0 1px var(--w
 .fleg span{display:inline-flex;align-items:center;gap:5px;color:var(--dim)}
 .fleg b{width:8px;height:8px;border-radius:50%;display:inline-block}
 .tl{display:grid;gap:8px}
-.tlrow{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:start;padding:11px 14px;border-radius:var(--r-md);
+.tlrow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start;padding:11px 14px;border-radius:var(--r-md);
   background:rgba(255,255,255,.045);border:1px solid var(--line);border-left:3px solid var(--pc);transition:.18s}
 .tlrow:hover{background:rgba(255,255,255,.075);border-color:var(--edge2);border-left-color:var(--pc)}
 .tlt{font-family:var(--fhead);font-size:13px;font-weight:800;color:var(--pc);letter-spacing:.4px;font-variant-numeric:tabular-nums;padding-top:1px}
 .tld{font-size:14.5px;line-height:1.5}
+.tlsay{display:block;font-size:12.5px;line-height:1.45;color:var(--mut);font-style:italic;white-space:pre-line;margin-bottom:5px}
+.tlchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.tlchips .ql{font-family:var(--fbody);font-size:10.5px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid var(--line);
+  color:var(--mut);padding:3px 9px;border-radius:999px;transition:.15s}
+.tlchips .ql:hover{color:#fff;border-color:transparent;background:linear-gradient(160deg,#f49c5e,#e06a33)}
+.fdur{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--txt);margin:-4px 0 12px}
+.fdur label{display:flex;align-items:center;gap:6px;color:var(--mut)}
+.fdur input{width:70px;padding:5px 8px;font-size:13px}
 .tlph{display:block;font-size:8.5px;letter-spacing:1.4px;font-weight:800;color:var(--dim);text-transform:uppercase;margin-top:3px}
 .fmont{font-size:14px;line-height:1.6;color:var(--warn);background:rgba(245,200,110,.08);
   border:1px solid rgba(245,200,110,.26);border-radius:var(--r-md);padding:13px 15px}
@@ -332,12 +344,13 @@ td.rwd:focus{background:rgba(245,200,110,.14);box-shadow:inset 0 0 0 1px var(--w
 .rcur{font-family:var(--fbody);font-size:.58rem;font-weight:800;letter-spacing:1.5px;color:var(--c);border:1px solid var(--c);padding:4px 12px;border-radius:999px}
 
 /* barchart */
-.barchart{display:flex;align-items:flex-end;gap:7px;height:170px;padding:10px 0 22px;
+.barchart{display:flex;align-items:flex-end;gap:7px;height:170px;padding:18px 0 22px;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 34px)}
 .barchart .b{flex:1;min-width:8px;background:linear-gradient(180deg,#f7ae72,#e06a33);position:relative;transition:.2s;
   border-radius:8px 8px 3px 3px;box-shadow:0 4px 12px rgba(224,106,51,.28), inset 0 1px 0 rgba(255,255,255,.30)}
 .barchart .b:hover{filter:brightness(1.15)}
 .barchart .b span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--dim);white-space:nowrap}
+.barchart .b em{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:9px;font-style:normal;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--warn);background:rgba(245,200,110,.08);border:1px solid rgba(245,200,110,.28);
   padding:13px 15px;border-radius:var(--r-md)}
 
@@ -417,7 +430,7 @@ td.rwd:focus{background:rgba(245,200,110,.14);box-shadow:inset 0 0 0 1px var(--w
 </style>
 </head>
 <body>
-<canvas id="fx"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 <header>
   <div class="brand">
     <div class="gem"><span>!</span></div>
@@ -431,7 +444,7 @@ td.rwd:focus{background:rgba(245,200,110,.14);box-shadow:inset 0 0 0 1px var(--w
     <button data-s="progression">Progression</button>
     <button data-s="guide">Système</button>
   </nav>
-  <button id="snd" title="Sons on/off">🔊</button>
+  <button id="snd" title="Sons on/off" aria-label="Activer ou couper les sons">🔊</button>
 </header>
 <main>
 
@@ -465,7 +478,7 @@ td.rwd:focus{background:rgba(245,200,110,.14);box-shadow:inset 0 0 0 1px var(--w
       <h3>Semaine en cours <span id="d-weekid" class="dim" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h3>
       <div id="d-week"></div>
     </div>
-    <div class="panel clickable" id="d-next-panel" style="flex:1;min-width:280px" title="Ouvrir le mode tournage">
+    <div class="panel clickable" id="d-next-panel" style="flex:1;min-width:280px" title="Ouvrir le mode tournage" role="button" tabindex="0">
       <h3>Prochaine quête <span class="dim" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:12px">— clique pour le mode tournage</span></h3>
       <div id="d-next"></div>
     </div>
@@ -539,7 +552,7 @@ td.rwd:focus{background:rgba(245,200,110,.14);box-shadow:inset 0 0 0 1px var(--w
     <b>Hashtags :</b> version courte, 3-4 par post.</p>
   </div>
   <div class="note" style="margin-bottom:16px">
-    <b>⚠ Avant de publier — 2 règles d'exactitude :</b><br>
+    <b>⚠ Avant de publier — 3 règles d'exactitude :</b><br>
     1. <b>Phase B :</b> tu partages des principes, tu ne revendiques pas une victoire finale. Tant que tes 12 semaines réelles ne sont pas tenues, pas de « j'ai réussi ».<br>
     2. <b>Claims fitness :</b> affirmations de consensus général. Croise tout chiffre avec une source fiable avant publication.<br>
     3. <b>La preuve « en commençant par moi » vit en Stories</b> (ton défi réel, en direct). Sans elle, ces 36 posts restent du mindset interchangeable — les Stories sont ce qui les rend crédibles.
@@ -580,10 +593,10 @@ td.rwd:focus{background:rgba(245,200,110,.14);box-shadow:inset 0 0 0 1px var(--w
 
 </main>
 
-<div class="toast" id="toast"><div class="th">NOTIFICATION SYSTÈME</div><div class="tb" id="toast-body"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><div class="th">NOTIFICATION SYSTÈME</div><div class="tb" id="toast-body"></div></div>
 <div class="cf-bg" id="cf-bg">
-  <div class="cf-box">
-    <h3>Confirmation</h3>
+  <div class="cf-box" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-msg">
+    <h3 id="cf-title">Confirmation</h3>
     <div class="cf-msg" id="cf-msg"></div>
     <div class="cf-act">
       <button class="btn ghost" id="cf-no">Annuler</button>
@@ -593,7 +606,7 @@ td.rwd:focus{background:rgba(245,200,110,.14);box-shadow:inset 0 0 0 1px var(--w
 </div>
 <div class="lvlup" id="lvlup">
   <div class="rays"></div>
-  <div class="lvlup-box" id="lvlup-box">
+  <div class="lvlup-box" id="lvlup-box" role="dialog" aria-modal="true" aria-labelledby="lu-title">
     <div class="lu-alert"><span>!</span></div>
     <div class="lu-title" id="lu-title">LEVEL UP</div>
     <div class="lu-num" id="lu-num">2</div>
@@ -953,352 +966,235 @@ const POSTS=[
 ];
 
 /* ====================== PLANS DE TOURNAGE (36 quêtes) ======================
-   Chaque entrée : p = [ ["0–3 s","ce que tu filmes"], ... ] · m = note de montage.
-   Le début de chaque segment sert à colorer sa phase (hook / preuve / transfo / idée / CTA). */
+   Calés ligne par ligne sur le script : chaque segment dit CE QUE TU MONTRES pendant les lignes qu'il couvre.
+   h = hook · c = corps · k = chute · a = CTA. Un segment = [ligne de départ, ce que tu filmes, blocs B-roll].
+   t = ligne du corps où commence la TRANSFORMATION (avant : PREUVE VISUELLE).
+   Les secondes ne sont pas écrites à la main : elles sont calculées à partir du nombre de mots et de ton débit
+   (onglet Tournage), donc le plan reste juste si tu modifies un script.
+   Clés B-roll : arr ech squat sdt haut jambe fat tel sac mir vie face. */
 const FILM={
-1:{p:[["0–3 s","Toi face caméra : « Tu tiens peut-être 2 minutes en gainage… »"],
-      ["3–6 s","Plan de toi en gainage avec mauvaise position."],
-      ["6–9 s","Zoom/coupe sur le bassin qui tombe + ❌ « Mauvaise position »."],
-      ["9–12 s","Même plan avec position corrigée."],
-      ["12–17 s","Gros plan visage/abdos, toi qui expliques les 3 points : fesses, côtes, respiration."],
-      ["17–22 s","Split-screen « 2 min mal faites / 30 sec propres »."],
-      ["22–26 s","Face caméra : « La qualité construit ton corps. »"],
-      ["26–30 s","CTA écrit + parlé : « Filme-toi sur ton prochain gainage. »"]],
-   m:"Cuts secs, split-screen très court, mots 30 SECONDES / QUALITÉ / CONTRÔLE en gros."},
-2:{p:[["0–3 s","Face caméra : « Tu ne manques probablement pas de motivation. »"],
-      ["3–6 s","Insert téléphone/calendrier vide."],
-      ["6–9 s","Toi qui fais défiler ton agenda avec plein de choses."],
-      ["9–12 s","Face caméra : « J'irai quand j'aurai le temps. »"],
-      ["12–16 s","Plan écran → ajout d'un créneau « SPORT — 12h00 »."],
-      ["16–20 s","Toi qui prends ton sac."],
-      ["20–24 s","Plan rapide entrée dans la salle."],
-      ["24–28 s","Face caméra : « La discipline commence souvent par un créneau réservé. »"],
-      ["28–30 s","« Ton entraînement est dans ton agenda ? »"]],
-   m:"Alternance visage / B-roll, animation simple du créneau qui apparaît."},
-3:{p:[["0–3 s","Face caméra, fatigué : « Quand tu es fatigué… tu crois qu'il n'y a que deux options. »"],
-      ["3–6 s","Écran texte « SÉANCE COMPLÈTE / RIEN »."],
-      ["6–9 s","Toi affalé sur une chaise/canapé."],
-      ["9–12 s","Face caméra : « C'est faux. »"],
-      ["12–16 s","Préparation rapide de 2 exercices."],
-      ["16–20 s","Extraits de ta séance."],
-      ["20–24 s","Compteur « 20 MIN »."],
-      ["24–27 s","Face caméra : « Le vrai danger, c'est une semaine sans séance. »"],
-      ["27–30 s","CTA."]],
-   m:"Rythme lent au début → accélération dès « 20 MIN »."},
-4:{p:[["0–3 s","Toi avec la barre : « Le poids que tu enlèves de ta barre pourrait être ce qui fera enfin progresser tes jambes. »"],
-      ["3–6 s","Squat lourd, amplitude réduite."],
-      ["6–9 s","Gros plan sur la charge → « -20 KG »."],
-      ["9–13 s","Squat plus léger, amplitude complète."],
-      ["13–17 s","Profil + ralenti sur la descente."],
-      ["17–22 s","Toi face caméra : « Tes muscles ne lisent pas le poids sur la barre. »"],
-      ["22–26 s","Comparaison lourd/moche vs léger/propre."],
-      ["26–30 s","CTA : « Filme ton prochain squat. »"]],
-   m:"Avant/après très visuel, texte CHARGE ≠ QUALITÉ."},
-5:{p:[["0–3 s","Face caméra : « Tu t'étires probablement au mauvais moment. »"],
-      ["3–6 s","Toi qui fais un long étirement avant la séance."],
-      ["6–9 s","❌ « 5 min statiques avant de charger »."],
-      ["9–13 s","Mouvements dynamiques."],
-      ["13–17 s","Bandes/échauffement."],
-      ["17–21 s","Début de séance."],
-      ["21–25 s","Face caméra : explication simple."],
-      ["25–30 s","CTA."]],
-   m:"Coupe nette entre « AVANT » et « PENDANT/FIN »."},
-6:{p:[["0–3 s","Face caméra : « Si tu as 3 minutes, tu peux déjà sauver ta journée. »"],
-      ["3–6 s","Plan téléphone/minuteur 3:00."],
-      ["6–10 s","Chaussures/sac préparé."],
-      ["10–14 s","Mini mouvement/exercice."],
-      ["14–18 s","Minuteur qui descend."],
-      ["18–22 s","Toi en voiture/fauteuil, puis debout."],
-      ["22–26 s","Face caméra."],
-      ["26–30 s","« Trois minutes valent mieux que zéro. »"]],
-   m:"Timer omniprésent, cuts rapides."},
-7:{p:[["0–3 s","Face caméra : « Ton dos n'est peut-être pas faible. Ta technique est peut-être mauvaise. »"],
-      ["3–6 s","Mauvaise position de départ."],
-      ["6–9 s","Parallèle avec quelqu'un qui ramasse un objet."],
-      ["9–13 s","Bonne position."],
-      ["13–17 s","Gros plan dos/hanche."],
-      ["17–21 s","Répétition propre."],
-      ["21–25 s","Toi face caméra."],
-      ["25–30 s","CTA + rappel à l'écran si douleur persistante → professionnel de santé."]],
-   m:"Beaucoup de détails techniques, ralentis très courts."},
-8:{p:[["0–3 s","Plan sac devant la porte : « Le meilleur moyen de ne pas aller à la salle demain ? »"],
-      ["3–6 s","Toi qui cherches tes affaires."],
-      ["6–9 s","Vêtements/sac dispersés."],
-      ["9–12 s","Sac préparé la veille."],
-      ["12–16 s","Chaussures posées devant la porte."],
-      ["16–20 s","Réveil/téléphone."],
-      ["20–24 s","Tu prends le sac et pars."],
-      ["24–30 s","Face caméra + CTA."]],
-   m:"Style « préparation du lendemain », musique rythmée."},
-9:{p:[["0–3 s","Face caméra : « Ton week-end n'a pas besoin de détruire ta semaine. »"],
-      ["3–6 s","Plan repas/sortie."],
-      ["6–9 s","Toi qui profites normalement."],
-      ["9–13 s","Texte « PAS BESOIN D'ÊTRE PARFAIT »."],
-      ["13–17 s","Retour à ton entraînement."],
-      ["17–22 s","Plan salle."],
-      ["22–27 s","Face caméra, ton honnête."],
-      ["27–30 s","CTA."]],
-   m:"Surtout B-roll naturel, pas de culpabilisation."},
-10:{p:[["0–3 s","« Si tu fais 20 pompes comme ça, fais-en 10 comme ça. »"],
-      ["3–6 s","Mauvaise pompe."],
-      ["6–9 s","Texte « 2 SEC DESCENTE »."],
-      ["9–13 s","Bonne pompe au ralenti."],
-      ["13–17 s","Gros plan corps gainé."],
-      ["17–21 s","Compteur 1…2…3…"],
-      ["21–25 s","Comparaison."],
-      ["25–30 s","CTA."]],
-   m:"Très cuté, ralenti uniquement sur la technique."},
-11:{p:[["0–3 s","« Si tu attends d'être motivé avant d'aller à la salle, tu as déjà perdu. »"],
-      ["3–6 s","Toi yeux fermés."],
-      ["6–9 s","Poignée de porte/sac."],
-      ["9–13 s","Entrée dans la salle."],
-      ["13–17 s","Première série."],
-      ["17–21 s","Face caméra."],
-      ["21–26 s","Deuxième exercice."],
-      ["26–30 s","CTA."]],
-   m:"Transition fluide « pensée → action »."},
-12:{p:[["0–3 s","« Tu n'as pas besoin de 2 heures pour faire une bonne séance. »"],
-      ["3–6 s","Chrono 45:00."],
-      ["6–10 s","Exercice 1."],
-      ["10–14 s","Exercice 2."],
-      ["14–18 s","Exercice 3."],
-      ["18–22 s","Chrono qui tourne."],
-      ["22–26 s","Toi qui ranges."],
-      ["26–30 s","« 45 minutes. Terminé. »"]],
-   m:"Jump cuts rapides, chrono comme fil conducteur."},
-13:{p:[["0–3 s","« Si tu fais du rowing mais que tu ne sens jamais ton dos… regarde ça. »"],
-      ["3–6 s","Mauvaise exécution."],
-      ["6–9 s","Gros plan omoplates."],
-      ["9–13 s","Bonne exécution."],
-      ["13–17 s","Vue arrière."],
-      ["17–21 s","Détail du coude."],
-      ["21–25 s","Répétition propre."],
-      ["25–30 s","CTA."]],
-   m:"Flèches/cercles sur les omoplates."},
-14:{p:[["0–3 s","« Tu prévois 5 séances et tu en fais 2 ? Fais plutôt ça. »"],
-      ["3–6 s","Calendrier avec « 5 séances »."],
-      ["6–9 s","3 cases barrées."],
-      ["9–12 s","Texte « 3 PRÉVUES »."],
-      ["12–16 s","3 cases cochées."],
-      ["16–21 s","Toi à la salle."],
-      ["21–26 s","Face caméra."],
-      ["26–30 s","« Moins prévu. Plus tenu. »"]],
-   m:"Animation calendrier très simple."},
-15:{p:[["0–3 s","« Le meilleur complément pour ta récupération ne coûte probablement rien. »"],
-      ["3–6 s","Téléphone posé."],
-      ["6–10 s","Lumière basse/chambre."],
-      ["10–14 s","Toi qui poses le téléphone loin du lit."],
-      ["14–18 s","Réveil."],
-      ["18–22 s","Toi au réveil."],
-      ["22–27 s","Face caméra."],
-      ["27–30 s","CTA."]],
-   m:"Ambiance calme, contraste avec les autres Reels."},
-16:{p:[["0–3 s","« Si tu entraînes toujours tes deux jambes ensemble, teste ça. »"],
-      ["3–6 s","Squat/fente classique."],
-      ["6–10 s","Fente unilatérale."],
-      ["10–14 s","Côté gauche."],
-      ["14–18 s","Côté droit."],
-      ["18–22 s","Comparaison."],
-      ["22–26 s","Face caméra."],
-      ["26–30 s","CTA."]],
-   m:"Écran partagé gauche/droite."},
-17:{p:[["0–3 s","« Tes hanches sont raides ? Ne commence pas forcément par t'étirer. »"],
-      ["3–6 s","Mouvement limité."],
-      ["6–10 s","Position 90/90."],
-      ["10–14 s","Fente basse."],
-      ["14–18 s","Détail du placement."],
-      ["18–22 s","Mouvement fluide."],
-      ["22–27 s","Explication face caméra."],
-      ["27–30 s","CTA."]],
-   m:"Démonstration > talking head."},
-18:{p:[["0–3 s","Gros plan : « La personne qui te parle le plus dans ta vie… c'est toi. »"],
-      ["3–6 s","Regard miroir."],
-      ["6–10 s","Texte négatif qui apparaît puis disparaît."],
-      ["10–14 s","Toi en séance."],
-      ["14–18 s","Gros plan respiration."],
-      ["18–23 s","Retour face caméra."],
-      ["23–27 s","Phrase forte."],
-      ["27–30 s","CTA."]],
-   m:"Moins de cuts, plus émotionnel."},
-19:{p:[["0–3 s","« Si ton échauffement te fatigue, il est peut-être trop long. »"],
-      ["3–6 s","Échauffement interminable."],
-      ["6–9 s","❌ « 20 minutes »."],
-      ["9–13 s","Élastique."],
-      ["13–17 s","Barre à vide."],
-      ["17–21 s","Première charge."],
-      ["21–25 s","Charge supérieure."],
-      ["25–30 s","Face caméra."]],
-   m:"Progression visuelle charge 1 → charge 2 → travail."},
-20:{p:[["0–3 s","« Si tu annules toujours tes séances, arrête de les traiter comme des options. »"],
-      ["3–6 s","Agenda vide."],
-      ["6–9 s","Doigt qui crée un événement."],
-      ["9–12 s","« MERCREDI 12H »."],
-      ["12–16 s","Notification."],
-      ["16–20 s","Sac."],
-      ["20–24 s","Salle."],
-      ["24–30 s","Face caméra + CTA."]],
-   m:"L'écran du téléphone est le fil narratif."},
-21:{p:[["0–3 s","« Après 2 semaines d'arrêt, ton objectif ne doit surtout pas être de rattraper. »"],
-      ["3–6 s","Texte « RATTRAPER ❌ »."],
-      ["6–10 s","Toi qui reprends tranquillement."],
-      ["10–14 s","Charge modérée."],
-      ["14–18 s","Répétition propre."],
-      ["18–22 s","Calendrier avec plusieurs jours."],
-      ["22–26 s","« DURER ✅ »."],
-      ["26–30 s","CTA."]],
-   m:"Opposition graphique « RATTRAPER / DURER »."},
-22:{p:[["0–3 s","« Tu n'arrives pas à faire une traction ? Ne commence pas forcément par en faire. »"],
-      ["3–6 s","Tentative ratée."],
-      ["6–10 s","Élastique."],
-      ["10–14 s","Traction assistée."],
-      ["14–18 s","Négative."],
-      ["18–22 s","Compteur « 5 SEC »."],
-      ["22–26 s","Répétition propre."],
-      ["26–30 s","CTA."]],
-   m:"Progression en 3 étapes, chiffres très visibles."},
-23:{p:[["0–3 s","« Tu as 2 minutes dans ta voiture ? Utilise-les. »"],
-      ["3–6 s","Voiture garée."],
-      ["6–10 s","Minuteur 2:00."],
-      ["10–15 s","Respiration / préparation mentale."],
-      ["15–20 s","Texte « 5 SEC INSPIRATION / 5 SEC EXPIRATION »."],
-      ["20–24 s","Toi qui respires calmement."],
-      ["24–27 s","Face caméra."],
-      ["27–30 s","CTA."]],
-   m:"Très épuré, presque méditatif."},
-24:{p:[["0–3 s","« Dans 6 mois, tu regretteras peut-être de ne pas avoir commencé aujourd'hui. »"],
-      ["3–7 s","Plan quotidien banal."],
-      ["7–11 s","Toi à la salle."],
-      ["11–15 s","Calendrier qui avance."],
-      ["15–19 s","Plusieurs plans courts de séances."],
-      ["19–24 s","Face caméra."],
-      ["24–30 s","Conclusion + CTA."]],
-   m:"Transition temporelle, musique progressive."},
-25:{p:[["0–3 s","« La motivation n'est probablement pas ton problème. »"],
-      ["3–6 s","Mot « MOTIVATION » barré."],
-      ["6–10 s","Calendrier."],
-      ["10–14 s","Sac prêt."],
-      ["14–18 s","Séance."],
-      ["18–22 s","Texte « SYSTÈME »."],
-      ["22–26 s","Face caméra."],
-      ["26–30 s","CTA."]],
-   m:"Animation « MOTIVATION ❌ → SYSTÈME ✅ »."},
-26:{p:[["0–3 s","« Le problème avec tes résultats ? Tu ne les vois pas encore. »"],
-      ["3–6 s","Miroir."],
-      ["6–10 s","Poids/charge."],
-      ["10–14 s","Calendrier."],
-      ["14–18 s","Meilleure technique."],
-      ["18–22 s","Récupération."],
-      ["22–26 s","Face caméra."],
-      ["26–30 s","CTA."]],
-   m:"Chaque résultat apparaît comme une notification."},
-27:{p:[["0–3 s","« Les jours où tu n'as aucune envie sont peut-être les plus importants. »"],
-      ["3–6 s","Toi assis, hésitant."],
-      ["6–9 s","Téléphone/heure."],
-      ["9–12 s","Chaussures."],
-      ["12–16 s","Entrée salle."],
-      ["16–20 s","Première série."],
-      ["20–24 s","Face caméra."],
-      ["24–30 s","Conclusion + CTA."]],
-   m:"Début très lent, puis accélération dès que tu mets les chaussures."},
-28:{p:[["0–3 s","« Tu compares ton chapitre 2 au chapitre 20 de quelqu'un d'autre. »"],
-      ["3–6 s","Texte « CHAPITRE 2 »."],
-      ["6–9 s","Toi débutant."],
-      ["9–12 s","Texte « CHAPITRE 20 »."],
-      ["12–15 s","Image/plan d'un athlète avancé."],
-      ["15–20 s","Retour à toi."],
-      ["20–25 s","Progression personnelle."],
-      ["25–30 s","CTA."]],
-   m:"Split-screen très efficace ici."},
-29:{p:[["0–3 s","« Ta transformation se joue probablement dans des décisions que personne ne voit. »"],
-      ["3–5 s","Préparer ton sac."],
-      ["5–7 s","Remplir une gourde."],
-      ["7–9 s","Mettre les chaussures."],
-      ["9–11 s","Noter une séance."],
-      ["11–15 s","Entrer dans la salle."],
-      ["15–20 s","Séance."],
-      ["20–25 s","Face caméra."],
-      ["25–30 s","CTA."]],
-   m:"Cuts ultra rapides, 1 geste = 1 plan."},
-30:{p:[["0–3 s","Gros plan : « Le problème n'est peut-être pas ton programme. C'est la promesse que tu te fais. »"],
-      ["3–7 s","Toi face miroir."],
-      ["7–11 s","Calendrier."],
-      ["11–15 s","Séance."],
-      ["15–19 s","Jour suivant."],
-      ["19–23 s","Nouvelle séance."],
-      ["23–27 s","Face caméra."],
-      ["27–30 s","Phrase finale + CTA."]],
-   m:"Plus cinématographique, plans serrés."},
-31:{p:[["0–3 s","« Arrête de te demander si tu es motivé. Pose-toi ces deux questions. »"],
-      ["3–7 s","Question 1 plein écran."],
-      ["7–11 s","Toi en train d'agir."],
-      ["11–15 s","Question 2 plein écran."],
-      ["15–20 s","Plan séance."],
-      ["20–25 s","Face caméra."],
-      ["25–30 s","CTA."]],
-   m:"Questions en énorme texte, avec une pause d'une demi-seconde pour les lire."},
-32:{p:[["0–3 s","« Tu ne verras peut-être pas ta progression dans le miroir. »"],
-      ["3–7 s","Miroir jour 1."],
-      ["7–11 s","Même cadrage jour 30."],
-      ["11–15 s","Split-screen."],
-      ["15–19 s","Exercice mieux maîtrisé."],
-      ["19–23 s","Charge/performance."],
-      ["23–27 s","Face caméra."],
-      ["27–30 s","CTA."]],
-   m:"Conserver exactement le même cadrage pour rendre la comparaison crédible."},
-33:{p:[["0–3 s","« Le problème, c'est que les premiers jours ne ressemblent à rien. »"],
-      ["3–7 s","Petite courbe presque plate."],
-      ["7–11 s","Séance 1."],
-      ["11–15 s","Séance 10."],
-      ["15–19 s","Séance 20."],
-      ["19–23 s","Courbe qui monte."],
-      ["23–27 s","Face caméra."],
-      ["27–30 s","CTA."]],
-   m:"Animation de courbe qui évolue pendant que tu parles."},
-34:{p:[["0–3 s","« Tu crois que les gens disciplinés ne ratent jamais ? »"],
-      ["3–6 s","« J'AI RATÉ » plein écran."],
-      ["6–10 s","Toi qui ne vas pas à la salle."],
-      ["10–14 s","Lendemain → chaussures."],
-      ["14–18 s","Entrée salle."],
-      ["18–22 s","Première série."],
-      ["22–26 s","« JE REPRENDS DEMAIN »."],
-      ["26–30 s","Face caméra + CTA."]],
-   m:"Le twist arrive avec « JE REPRENDS DEMAIN »."},
-35:{p:[["0–3 s","« Dans 10 ans, tu regretteras probablement une chose : ce que tu n'as pas commencé. »"],
-      ["3–7 s","Toi assis, quotidien."],
-      ["7–11 s","Split-screen « continuer / arrêter »."],
-      ["11–15 s","Version régulière."],
-      ["15–19 s","Version qui abandonne."],
-      ["19–23 s","Retour face caméra."],
-      ["23–27 s","Plan salle."],
-      ["27–30 s","CTA."]],
-   m:"Split-screen narratif, très émotionnel."},
-36:{p:[["0–3 s","Gros plan : « Si tu regardes cette vidéo dans 12 semaines, pose-toi cette question. »"],
-      ["3–7 s","Calendrier semaine 1."],
-      ["7–11 s","Quelques extraits des séances précédentes."],
-      ["11–15 s","Calendrier qui avance."],
-      ["15–19 s","Toi face caméra."],
-      ["19–23 s","Plans courts de tes entraînements."],
-      ["23–27 s","Devise à l'écran."],
-      ["27–30 s","« Est-ce que je suis devenu quelqu'un qui tient ses engagements ? »"]],
-   m:"Montage récapitulatif des 12 semaines, avec les anciens rushs qui reviennent. Finir avec le même plan que la première vidéo pour créer une vraie boucle."},
+1:{h:[[1,'Gros plan visage, face caméra. Texte : « 2 MIN DE GAINAGE ? »'],[2,'Plan large au sol : toi en gainage, chrono 2:00 qui défile à l\'écran.']],
+ c:[[1,'Face caméra, plan poitrine.'],[4,'Ton téléphone posé au sol qui filme ton gainage (plan coulisse).'],[5,'Plan latéral au sol : bassin qui tombe, dos creusé. Flèches rouges à l\'écran.'],[9,'Retour face caméra. Texte : « 30 S ».'],[10,'Même cadrage latéral : gainage propre. Un texte par consigne : FESSES · CÔTES · RESPIRE.'],[13,'Split screen mauvaise / bonne position, chrono 0:30 sur la bonne.'],[15,'Face caméra, ton posé.']],t:9,
+ k:'Face caméra, gros plan. Phrase écrite en entier.',
+ a:[[1,'Téléphone posé au sol : tu lances l\'enregistrement.'],[3,'Retour sur le plan du hook (boucle).']],
+ m:'Le split screen mauvaise / bonne position est la preuve visuelle : même cadrage latéral pour les deux. Chrono incrusté.'},
+2:{h:[[1,'Face caméra, plan poitrine. Texte : « TU NE MANQUES PAS DE MOTIVATION. »','face'],[2,'Le texte est remplacé par : « TU MANQUES D\'UN RENDEZ-VOUS. »']],
+ c:[[1,'Face caméra, ton complice ; la phrase entre guillemets écrite à l\'écran.'],[3,'Agenda plein qui défile (plans A puis I).','tel'],[5,'Inserts d\'1 s : appel entrant, notification, dossier, toi qui bâilles.','fat'],[9,'Gros plan écran : tu crées « SPORT — 12:00 » (plan B).','tel'],[11,'Lundi, mercredi, vendredi apparaissent un par un dans l\'agenda.','tel'],[15,'Notification du rendez-vous (plan C).','tel'],[16,'Tu prends ton sac, entrée rapide dans la salle.','arr'],[19,'Face caméra : la phrase forte écrite à l\'écran.']],t:9,
+ k:'Face caméra, gros plan. Texte : « TU DÉCIDES OÙ IL VA. »',
+ a:[[1,'Gros plan écran : le créneau « SPORT — 12:00 ».','tel'],[2,'Face caméra, puis retour sur le plan du hook.']],
+ m:'L\'écran du téléphone est le fil conducteur : alterne visage et agenda. Angle à garder pour ne pas doubler la quête 20 : « je n\'ai jamais le temps ».'},
+3:{h:[[1,'Face caméra, visage fatigué. Texte : « FATIGUÉ ? »'],[2,'Deux cartes à l\'écran : « TOUT » / « RIEN ».'],[3,'Les deux cartes sont barrées.']],
+ c:[[1,'Face caméra.'],[2,'« TOUT » puis « RIEN » à l\'écran, en alternance avec ton visage.'],[4,'Inserts : toi sur le canapé, sac au pied de la porte qui ne bouge pas.','vie'],[6,'Face caméra ; la question du coach écrite à l\'écran.'],[8,'Face caméra, sourire gêné.'],[10,'Plans courts d\'effort : respiration, mains sur les genoux.','fat'],[13,'Minuteur réglé sur 20:00, deux exercices en plans rapides.','tel'],[15,'Tu ranges ton matériel et tu sors.','vie'],[16,'Face caméra. Texte : « 1 SEMAINE SANS SÉANCE ».']],t:10,
+ k:'Face caméra, gros plan. Texte : « LA CONTINUITÉ. »',
+ a:[[1,'Retour sur ton visage fatigué du hook.'],[2,'Texte : « 20 MIN > 0 ».']],
+ m:'Le « tout / rien / 20 min » écrit à l\'écran porte l\'idée. Ton calme, pas de musique agressive.'},
+4:{h:[[1,'Gros plan : tu retires un disque de la barre. Texte : « ENLÈVE DU POIDS. »','squat'],[2,'Face caméra, barre en arrière-plan.']],
+ c:[[1,'Face caméra.'],[2,'Tu charges des disques sur la barre (plans « barre plus lourde »).','squat'],[5,'Squat volontairement court, charge légère, de profil. Texte : « AMPLITUDE ↓ ».','squat'],[7,'Gros plan : tu retires 20 kg. Texte : « −20 KG ».','squat'],[8,'Face caméra, grimace d\'ego.'],[9,'Bonne version : profil, face 45°, gros plans genoux et pieds.','squat'],[14,'Face caméra.'],[16,'Gros plan barre, puis visage concentré.','squat']],t:7,
+ k:'Split screen : barre chargée / jambes qui travaillent. Texte en deux lignes.',
+ a:[[1,'Téléphone posé au sol, de profil, qui filme ton squat.'],[2,'Gros plan sur l\'amplitude en bas du mouvement.','squat'],[3,'Retour sur le disque retiré du hook.']],
+ m:'Mauvaise version uniquement si tu peux la faire sans risque (charge légère, amplitude réduite volontairement). Même cadrage de profil pour la comparaison.'},
+5:{h:[[1,'Plan large au sol, lumière chaude du soir. Texte : « 5 MIN, HIER SOIR. »'],[2,'Toi qui t\'étires, plan fixe, rien de spectaculaire.']],
+ c:[[1,'Textes barrés l\'un après l\'autre : « RECORD » · « GROS SQUAT » · « SÉANCE ÉPIQUE ».'],[4,'Plan large au sol, étirement simple.'],[7,'Plan d\'ambiance : jouets flous au premier plan (visage de ta fille hors champ, sauf choix délibéré).'],[8,'Face caméra.'],[9,'Mobilité lente : hanches, puis chevilles.','ech'],[11,'Face caméra, ton honnête.'],[14,'Plan large qui s\'éloigne, pièce calme.']],t:9,
+ k:'Face caméra, gros plan. Phrase écrite en entier.',
+ a:[[1,'Face caméra, ton de conversation.'],[2,'Texte : « TA PETITE HABITUDE ? », puis retour au plan du hook.']],
+ m:'Ambiance soir, lumière chaude, aucun effet. Le contraste avec les Reels « salle » fait partie du message.'},
+6:{h:[[1,'Face caméra dans la voiture garée. Texte : « MÉDITER ? PAS POUR MOI. »'],[3,'Face caméra, petit sourire.']],
+ c:[[1,'Texte : « 30 MIN · FAIRE LE VIDE · NE PENSER À RIEN ».'],[4,'Face caméra. Texte : « MISSION IMPOSSIBLE ».'],[6,'Face caméra, ton plus calme.'],[7,'Minuteur 3:00 lancé (plan E).','tel'],[9,'Voiture garée, plan fixe sur le volant.'],[11,'Gros plan : yeux fermés, respiration lente. Texte : « INSPIRE… EXPIRE… ».','fat'],[15,'Tu ouvres la porte de chez toi, plan de dos.','vie']],t:7,
+ k:'Face caméra, gros plan, voix basse.',
+ a:[[1,'Voiture garée devant chez toi.'],[2,'Minuteur 3:00 qui démarre.','tel'],[3,'Retour au plan du hook.']],
+ m:'Très épuré, pas de musique rythmée. Angle à garder pour ne pas doubler la quête 23 (même décor) : « méditer, c\'est plus simple que je croyais ».'},
+7:{h:[[1,'Tu ramasses un carton vide, dos rond, lentement. Texte : « MAL AU DOS ? »'],[2,'Face caméra.']],
+ c:[[1,'Face caméra.'],[2,'Tu ramasses quelque chose, main au bas du dos.','vie'],[4,'Face caméra.'],[6,'De profil : flexion dos rond, sans charge. Texte : « PLIÉ EN DEUX ».'],[7,'Face caméra ; la consigne écrite : « RECULE LES HANCHES ».'],[10,'Caméra très basse devant toi + une répétition propre de soulevé de terre.','sdt'],[11,'Dos de profil, verrouillage en haut.','sdt'],[13,'Inserts du quotidien : carton, sac, jouet ramassés hanches en arrière.','sac'],[18,'Face caméra.']],t:7,
+ k:'Face caméra, gros plan. Texte en deux lignes.',
+ a:[[1,'Tu ramasses un objet du quotidien, hanches en arrière.'],[2,'Texte : « RECULE LES HANCHES », puis retour au carton du hook.']],
+ m:'Le plan caméra basse donne la puissance. Jamais de version dos rond avec une charge : un carton vide suffit.'},
+8:{h:[[1,'Le soir : sac fermé devant la porte. Texte : « LA SÉANCE DE DEMAIN… »','sac'],[2,'Texte : « …SE DÉCIDE CE SOIR. »']],
+ c:[[1,'Face caméra.'],[4,'Le matin, inserts rapides : tu cherches chaussures, gourde, écouteurs.','arr'],[7,'Tu regardes l\'heure, tu soupires, tu reposes le sac.','vie'],[9,'Le soir, gros plans : chaussures, gourde, écouteurs, fermeture du sac.','sac'],[11,'Sac posé près de la porte.','sac'],[12,'Le matin : tu prends le sac et les clés, tu sors.','sac'],[15,'Face caméra.']],t:9,
+ k:'Face caméra. Texte : « LA DISCIPLINE COMMENCE LA VEILLE. »',
+ a:[[1,'Gros plan : fermeture éclair du sac.','sac'],[3,'Retour sur le sac devant la porte (boucle).']],
+ m:'Tout en gros plans. Lumière chaude le soir, lumière froide le matin : le contraste raconte l\'histoire.'},
+9:{h:[[1,'Face caméra. Texte : « UNE SEMAINE PARFAITE… »'],[2,'Texte : « …RUINÉE EN 2 JOURS ».']],
+ c:[[1,'Face caméra.'],[2,'Inserts rapides du lundi au vendredi : séance, repas préparé, séance cochée.','tel'],[7,'Texte : « SAMEDI ». Plan repas / sortie, naturel.'],[10,'Face caméra, ton honnête.'],[11,'Texte : « LUNDI : RETOUR À ZÉRO ».'],[13,'Face caméra.'],[14,'Texte barré : « 5 JOURS PARFAITS + 2 JOURS INCONTRÔLABLES ».'],[16,'Plans de semaine et de week-end mélangés, même rythme.','vie'],[18,'Face caméra.']],t:13,
+ k:'Face caméra, gros plan. Texte : « CE QUE TU RÉPÈTES. »',
+ a:'Face caméra, question écrite à l\'écran, puis retour au plan du hook.',
+ m:'Surtout du B-roll naturel. Aucune culpabilisation sur la nourriture : un repas normal, pas un « craquage » mis en scène.'},
+10:{h:[[1,'Pompes rapides, plan au sol. Texte : « 20 POMPES… »','haut'],[2,'Pompe lente, même cadrage. Texte : « …OU 8 QUI COMPTENT ? »','haut']],
+ c:[[1,'Face caméra.'],[2,'Pompes rapides, compteur qui monte à l\'écran.','haut'],[5,'Face caméra.'],[6,'Vue latérale, une pompe : « DESCENDS 2 S » · « PAUSE » · « REMONTE ».','haut'],[9,'Gros plan visage pendant l\'effort, bras qui tremblent.','haut'],[11,'Face caméra.']],t:5,
+ k:'Split screen rapide / lente. Phrase écrite en deux lignes.',
+ a:'Face caméra, puis retour à la pompe lente du hook.',
+ m:'Même cadrage latéral pour la version rapide et la version lente. Décompte incrusté pendant la descente.'},
+11:{h:[[1,'Gros plan : yeux fermés au vestiaire. Texte : « MA SÉANCE COMMENCE… »'],[2,'Main qui se pose sur la barre. Texte : « …AVANT LA BARRE. »','sdt']],
+ c:[[1,'Inserts : arrivée en salle, échauffement, toi qui regardes autour sans plan.','arr'],[5,'Face caméra.'],[7,'Assis, yeux fermés, avant d\'entrer.'],[8,'Surimpression : le mouvement en fondu sur ton visage aux yeux fermés.','squat'],[11,'Prise de barre, première répétition.','ech'],[13,'Face caméra. Texte : « ÇA GARANTIT LA RÉUSSITE ? NON. »'],[15,'Regard concentré, inspiration avant la série.','sdt'],[17,'Une répétition nette, sans hésitation.']],t:5,
+ k:'Face caméra, gros plan.',
+ a:[[1,'Face caméra.'],[2,'Tu fermes les yeux ; minuteur 0:30 à l\'écran. Retour au plan du hook.']],
+ m:'La surimpression (mouvement en fondu sur ton visage) est le plan signature. Rythme posé.'},
+12:{h:[[1,'Chrono 2:00:00 à l\'écran. Texte : « 2 H À LA SALLE ? »','tel'],[2,'Face caméra.']],
+ c:[[1,'Face caméra.'],[3,'Inserts : toi qui discutes, qui scrolles, assis sur un banc.','fat'],[6,'Tu rentres « satisfait », gros chrono à l\'écran.','vie'],[8,'Minuteur 45:00 lancé (plan D).','tel'],[11,'Programme noté (plan G), puis chrono de pause.','tel'],[13,'Plans d\'effort courts : respiration, sueur.','fat'],[15,'Face caméra.']],t:8,
+ k:'Face caméra. Texte : « MIEUX UTILISER TON TEMPS. »',
+ a:['Chrono qui s\'arrête à 45:00, puis retour au plan du hook.','tel'],
+ m:'Montage rythmé, chrono incrusté en permanence dans la partie « aujourd\'hui ».'},
+13:{h:[[1,'Rowing de dos. Texte : « TU ENTRAÎNES TON DOS ? »','haut'],[2,'Gros plan biceps qui tire. Texte : « …OU TES BRAS ? »','haut']],
+ c:[[1,'Face caméra.'],[3,'Toi devant le miroir, dos de profil.','mir'],[5,'Face caméra ; la phrase du coach écrite à l\'écran.'],[7,'Face caméra, sceptique.'],[8,'Profil : rowing tiré par les coudes. Texte : « COUDES ».','haut'],[11,'Gros plan dos : omoplates qui se rapprochent.','haut'],[12,'Répétition complète, vue arrière.','haut'],[14,'Face caméra.']],t:8,
+ k:'Split screen bras / dos. Texte en deux lignes.',
+ a:[[1,'Gros plan : main qui tient la barre sans serrer.','haut'],[3,'Gros plan coude qui recule, puis retour au plan du hook.','haut']],
+ m:'L\'insert omoplates est la preuve : filme-le de dos, lumière rasante pour voir le travail du dos.'},
+14:{h:[[1,'Face caméra. Texte : « MON PLUS GROS MENSONGE »'],[2,'Agenda avec 5 séances prévues.','tel']],
+ c:[[1,'Le dimanche : tu écris un programme « parfait » (plan G).','tel'],[3,'Texte : « 5 SÉANCES · ALIMENTATION PARFAITE · ORGANISATION PARFAITE ».'],[6,'Agenda du mercredi : séances non cochées.','tel'],[8,'Face caméra, ton honnête.'],[10,'Face caméra.'],[13,'Agenda : 3 séances, cochées une par une (plan H).','tel'],[15,'Texte : « 4ᵉ = BONUS ».'],[17,'Face caméra, détendu.']],t:10,
+ k:'Texte : « 5 PRÉVUES / 2 FAITES » → « 3 TENUES ».',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'L\'agenda raconte l\'avant / après : même cadrage d\'écran pour les deux semaines.'},
+15:{h:[[1,'Gros plan : pot de poudre sur la table. Texte : « LE MEILLEUR COMPLÉMENT… »'],[2,'Lit fait, lumière basse. Texte : « …N\'EST PAS EN MAGASIN. »']],
+ c:[[1,'Face caméra.'],[2,'Inserts rapides : poudre, boisson, carnet de routine.'],[5,'Face caméra.'],[7,'Réveil difficile, puis série qui coince.','fat'],[9,'Face caméra, air fatigué.'],[12,'Le soir : tu poses le téléphone loin du lit (plan F).','tel'],[13,'Le matin : réveil calme, puis séance fluide.','vie'],[17,'Face caméra.']],t:12,
+ k:'Face caméra. Texte : « LE SOMMEIL FAIT PARTIE DE L\'ENTRAÎNEMENT. »',
+ a:'Tu repousses le pot du hook ; lit en arrière-plan.',
+ m:'Ambiance calme, lumière basse : contraste voulu avec les Reels de salle. Aucune marque de complément visible.'},
+16:{h:[[1,'Squat à la barre, plan de face. Texte : « TU ES FORT… »','squat'],[2,'Texte : « …ET DÉSÉQUILIBRÉ ? »']],
+ c:[[1,'Squat à la barre, vue de face.','squat'],[3,'Face caméra.'],[6,'Gros plan genoux pendant un squat léger : appui qui part d\'un côté.','squat'],[8,'Face caméra.'],[9,'Fente côté gauche, puis côté droit, cadrage identique.','jambe'],[12,'Split screen gauche / droite : facile / tremblement.','jambe'],[16,'Bulgarian split squat, de profil.','jambe'],[18,'Face caméra.']],t:8,
+ k:'Face caméra, gros plan.',
+ a:['Fente sur une jambe, puis retour au plan du hook.','jambe'],
+ m:'Gauche puis droite avec exactement le même cadrage : c\'est ce qui rend le split screen crédible.'},
+17:{h:[[1,'Main au bas du dos, face caméra. Texte : « TU ACCUSES TON DOS ? »'],[2,'Plan sur les hanches. Texte : « …ET TES HANCHES ? »']],
+ c:[[1,'Toi assis au bureau, plan large.','vie'],[3,'Face caméra.'],[6,'Squat de profil sans charge : bas du dos qui s\'arrondit en bas.','squat'],[8,'Face caméra. Texte : « 2 MIN ».'],[10,'Texte : « PAS 20. DEUX. »'],[12,'Mobilité : ouverture de hanches, fente dynamique, rotations.','ech'],[14,'Squat de profil, dos qui reste neutre.','squat'],[16,'Face caméra.']],t:8,
+ k:'Face caméra. Texte : « 2 MIN BIEN UTILISÉES ».',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'Minuteur 2:00 incrusté pendant la mobilité. Plans au sol, lumière douce.'},
+18:{h:[[1,'Gros plan visage, ton bas. Texte : « LA PERSONNE QUI TE CRITIQUE LE PLUS… »'],[2,'Texte : « …C\'EST TOI. »']],
+ c:[[1,'Face caméra, gros plan.'],[2,'Assis sur un banc après une série ratée, tête baissée.','fat'],[4,'Les trois phrases écrites, une par plan, blanc sur noir.'],[7,'Face caméra.'],[9,'Texte : « À QUELQU\'UN QUE TU AIMES ? »'],[11,'Face caméra : « JAMAIS. »'],[12,'Face caméra.'],[15,'Texte : « GENTIL » barré → « JUSTE ».'],[17,'Tu te relèves et reprends la série suivante.','fat']],t:7,
+ k:'Face caméra, gros plan. Texte : « CHOISIS LAQUELLE. »',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'Gros plans uniquement, ton bas, pas de musique énergique. Les phrases négatives sur écran noir créent la rupture.'},
+19:{h:[[1,'Face caméra. Texte : « MON PIRE ENTRAÎNEMENT »'],[2,'Toi qui arrives vite devant la barre.','arr'],[3,'Face caméra. Texte : « J\'ÉTAIS PRESSÉ. »']],
+ c:[[1,'Face caméra ; la phrase écrite.'],[3,'Tu poses ton sac et vas direct sous la barre.','arr'],[5,'Face caméra.'],[7,'Main sur l\'épaule, grimace (rejouée, sans charge).'],[9,'Texte : « QUELQUES JOURS PLUS TARD ».'],[11,'Face caméra. Texte : « 5 MIN ».'],[13,'Rotations d\'épaules, élastique, band pull-apart.','ech'],[15,'Barre à vide, première répétition.','ech'],[17,'Face caméra.']],t:13,
+ k:'Texte : « 5 MIN MAINTENANT / 3 SEMAINES PLUS TARD ».',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'Monte la séquence d\'échauffement dans l\'ordre, montée en charge visible. La douleur est seulement rejouée : ne te blesse pas pour la vidéo.'},
+20:{h:[[1,'Notification d\'un rendez-vous client. Texte : « TU N\'ANNULERAIS JAMAIS ÇA. »','tel'],[2,'Face caméra.']],
+ c:[[1,'Face caméra.'],[3,'Les deux phrases écrites, agenda vide en fond (plan A).','tel'],[5,'Horloge qui avance, la journée passe.'],[7,'Face caméra.'],[8,'Doigt qui crée l\'événement « SPORT », récurrent (plan B).','tel'],[9,'Texte : « MÊME HEURE · MÊME DURÉE ».'],[11,'Calendrier : la séance à côté d\'un rendez-vous client, même couleur (plan I).','tel'],[12,'Notification (plan C), tu prends ton sac, entrée en salle.','arr'],[15,'Face caméra.']],t:7,
+ k:'Face caméra. Texte : « CE QUI EST PLANIFIÉ EXISTE. »',
+ a:['Écran agenda, puis retour au plan du hook.','tel'],
+ m:'Le téléphone est le fil narratif. Angle à garder pour ne pas doubler la quête 2 : « traite-la comme un rendez-vous client ».'},
+21:{h:[[1,'Face caméra. Texte : « APRÈS UNE PAUSE… »'],[2,'Texte : « TROP PEU » barré → « TROP ».']],
+ c:[[1,'Face caméra.'],[3,'Agenda qui se remplit : 6 séances dans la semaine.','tel'],[5,'Plans « barre plus lourde », rythme rapide.','squat'],[7,'Toi épuisé, assis sur un banc.','fat'],[8,'Sac qui reste devant la porte.','vie'],[9,'Face caméra.'],[12,'Agenda : 3 séances seulement.','tel'],[14,'Barre légère, répétitions faciles.','squat'],[16,'Face caméra. Texte : « RATTRAPER » barré → « DURER ».']],t:9,
+ k:'Face caméra.',
+ a:'Face caméra, puis retour au plan du hook.',
+ m:'Partie « avant » montée vite et chargée, partie « aujourd\'hui » plus lente : le rythme du montage porte le message.'},
+22:{h:[[1,'Suspendu à la barre. Texte : « TU ABANDONNES LES TRACTIONS ? »','haut'],[2,'Texte : « …JUSTE AVANT D\'Y ARRIVER ».']],
+ c:[[1,'Tentative de traction, rien ne bouge.','haut'],[3,'Texte : « 0 CM ».'],[5,'Face caméra.'],[6,'Face caméra.'],[8,'Traction assistée à l\'élastique.','haut'],[9,'Descente lente, compteur 5 s.','haut'],[10,'Texte « SEMAINE 1… SEMAINE 4… » sur des plans similaires.'],[13,'Une répétition, filmée en entier.','haut'],[17,'Face caméra.']],t:6,
+ k:'Face caméra, gros plan.',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'Filme une vraie répétition. Si tu n\'en fais pas encore une stricte aujourd\'hui, montre la version assistée et dis-le en légende (règle Phase B).'},
+23:{h:[[1,'Plan bureau qu\'on quitte, sac sur l\'épaule. Texte : « ENTRE TON TRAVAIL… »'],[2,'Porte d\'entrée de chez toi. Texte : « …ET TA MAISON »','vie'],[3,'Voiture garée. Texte : « 2 MINUTES ».']],
+ c:[[1,'Face caméra.'],[3,'À table, téléphone en main, l\'esprit ailleurs.'],[6,'Face caméra dans la voiture.'],[7,'Minuteur 2:00 ; tu poses le téléphone sur le siège passager (plan F).','tel'],[9,'Gros plan : tu coupes la musique.'],[10,'Yeux fermés, respiration lente. Texte : « 5 S INSPIRE · 5 S EXPIRE ».','fat'],[12,'Main sur la portière, tu rentres chez toi.','vie'],[17,'Face caméra.']],t:6,
+ k:'Face caméra, gros plan.',
+ a:'Voiture garée, puis retour au plan du hook.',
+ m:'Très épuré, presque méditatif. Angle à garder pour ne pas doubler la quête 6 (même décor) : « rentrer disponible pour les siens ».'},
+24:{h:[[1,'Calendrier qui avance de 6 mois. Texte : « DANS 6 MOIS… »','tel'],[2,'Devant le miroir, cadrage mémorisé.','mir'],[3,'Face caméra.']],
+ c:[[1,'Face caméra.'],[2,'Miroir. Texte : « −KG » · « +MUSCLE ».','mir'],[5,'Face caméra.'],[8,'Inserts du quotidien : repas préparé, sac prêt, lumière éteinte tôt, séance cochée.','sac'],[12,'Face caméra.'],[16,'Trois mots écrits : « HABITUDES · IDENTITÉ · MANIÈRE DE VIVRE ».']],t:5,
+ k:'Face caméra, gros plan.',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'Talking head calme + plans d\'ambiance du quotidien. Aucune photo avant / après : le message est justement ailleurs.'},
+25:{h:[[1,'Face caméra. Texte : « J\'AI ARRÊTÉ DE CHERCHER LA MOTIVATION. »'],[2,'Texte : « …ET JE SUIS DEVENU RÉGULIER. »']],
+ c:[[1,'Face caméra.'],[3,'Tu hésites devant la porte, puis tu restes.','vie'],[5,'Face caméra.'],[9,'Séquence sans coupure d\'hésitation : réveil, tu te lèves, sac prêt, notification, entrée en salle.','arr sac tel'],[14,'Face caméra.'],[16,'Texte : « MOTIVATION » barré → « SYSTÈME ».']],t:5,
+ k:'Face caméra. Texte en deux lignes.',
+ a:['Face caméra. Texte : « TA MOTIVATION OU TON SYSTÈME ? », puis retour au plan du hook.','face'],
+ m:'La séquence « réveil → salle » enchaînée sans hésitation est la preuve visuelle du système.'},
+26:{h:[[1,'Face caméra. Texte : « LE PROBLÈME… »'],[2,'Miroir, balance, photos. Texte : « …PERSONNE NE LES REGARDE ».','mir']],
+ c:[[1,'Face caméra.'],[3,'Inserts : miroir, balance, photos.','mir'],[6,'Face caméra.'],[7,'Un insert par signal : sommeil, escaliers, récupération, séance cochée, regard confiant.','vie'],[12,'Face caméra.']],t:7,
+ k:'Face caméra. Texte en deux lignes.',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'La liste des signaux invisibles est le cœur visuel : un insert court (1 à 2 s) par signal.'},
+27:{h:[[1,'Sur le canapé, sac à côté. Texte : « AUCUNE ENVIE ? »','vie'],[2,'Face caméra.']],
+ c:[[1,'Inserts « faciles » : soleil, toi souriant en arrivant à la salle.','arr'],[5,'Face caméra.'],[7,'Tu regardes l\'heure, tu hésites avant de partir.','vie'],[8,'Face caméra. Texte : « GARDER LE RENDEZ-VOUS ».'],[10,'Minuteur 20:00, une seule série.','fat'],[12,'Face caméra. Texte : « TA PAROLE ».']],t:8,
+ k:'Face caméra, gros plan.',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'Montre « je n\'avais pas envie → j\'y suis allé quand même » avec les plans vie réelle, au lieu de seulement le dire.'},
+28:{h:[[1,'Face caméra. Texte : « TON CHAPITRE 2… »'],[2,'Texte : « …LE CHAPITRE 20 D\'UN AUTRE ».']],
+ c:[[1,'Tu scrolles un fil de photos fitness (floutées, aucun compte reconnaissable).','tel'],[2,'Trois paires de textes : « RÉSULTAT / ANNÉES » · « DISCIPLINE / ÉCHECS » · « PHYSIQUE / DOUTES ».'],[8,'Face caméra.'],[10,'Devant le miroir, cadrage mémorisé.','mir'],[12,'Face caméra.']],t:8,
+ k:'Face caméra. Texte en deux lignes.',
+ a:'Face caméra, puis retour au plan du hook.',
+ m:'Floute tous les comptes tiers. Le cadrage miroir mémorisé resservira à la quête 32.'},
+29:{h:[[1,'Face caméra. Texte : « PAS LES GRANDES DÉCISIONS… »'],[2,'Texte : « …LES PETITES ».']],
+ c:[[1,'Face caméra.'],[4,'Un insert d\'1 s par micro-geste : fermer le sac, verre d\'eau, lumière éteinte, minuteur réglé court.','sac tel'],[8,'Face caméra.'],[10,'Agenda qui se remplit de coches, semaine après semaine (plan H).','tel']],t:4,
+ k:'Face caméra. Texte en deux lignes.',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'Un insert par micro-geste, calé sur le rythme de la voix.'},
+30:{h:[[1,'Face caméra, gros plan. Texte : « LA PROMESSE LA PLUS IMPORTANTE… »'],[2,'Texte : « …CELLE QUE TU TE FAIS ».']],
+ c:[[1,'Face caméra ; « J\'Y VAIS DEMAIN » et « JE COMMENCE LUNDI » écrits.'],[5,'Face caméra.'],[9,'Sac qui reste devant la porte, jour après jour.','vie'],[11,'Tu coches une séance terminée (plan H).','tel'],[13,'Plans courts : entrée en salle, une série, sortie.','arr'],[15,'Face caméra.']],t:11,
+ k:'Face caméra, gros plan.',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'Gros plans, ton posé. La coche dans l\'agenda symbolise la parole tenue : garde-la lisible.'},
+31:{h:[[1,'Face caméra. Texte : « J\'AI ARRÊTÉ DE VOULOIR PERDRE DU POIDS »'],[2,'Texte : « …ET TOUT A CHANGÉ ».']],
+ c:[[1,'Face caméra.'],[3,'Balance, puis miroir.','mir'],[5,'Face caméra, ton honnête.'],[7,'Face caméra.'],[9,'Première question écrite, puis barrée.'],[10,'Seconde question écrite à la place.'],[12,'Inserts : repas préparé, sac prêt, séance.','sac'],[15,'Face caméra.']],t:7,
+ k:'Face caméra. Texte en deux lignes.',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'Les deux questions affichées l\'une après l\'autre portent la vidéo : laisse-les lisibles au moins 2 s chacune.'},
+32:{h:[[1,'Devant le miroir, cadrage mémorisé. Texte : « LE MIROIR T\'A MENTI. »','mir'],[2,'Face caméra.']],
+ c:[[1,'Miroir, jour 1 : regard satisfait.','mir'],[2,'Même cadrage, jour 2 : regard déçu.','mir'],[4,'Split screen jour 1 / jour 2. Texte : « 24 H ».','mir'],[6,'Face caméra.'],[10,'Face caméra.'],[11,'Agenda : séances cochées (plan H).','tel'],[13,'Face caméra.']],t:10,
+ k:'Face caméra. Texte en deux lignes.',
+ a:'Face caméra. Texte : « COMPTE TES SÉANCES », puis retour au plan du hook.',
+ m:'Deux jours différents, exactement le même cadrage et la même lumière : sinon le split screen ne prouve rien.'},
+33:{h:[[1,'Face caméra. Texte : « 1 SEMAINE : SURESTIMÉE »'],[2,'Texte : « 1 AN : SOUS-ESTIMÉ ».']],
+ c:[[1,'Face caméra.'],[3,'Liste qui s\'empile vite : manger, dormir, sport, lire, méditer.'],[8,'Texte : « 8 JOURS ». Agenda qui se vide.','tel'],[11,'Face caméra.'],[12,'Une coche, puis une autre, puis une autre (plan H).','tel'],[15,'Courbe plate puis exponentielle à l\'écran.'],[18,'Face caméra.']],t:11,
+ k:'Face caméra, gros plan.',
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'La courbe est le plan signature : animation simple, sans chiffres sur l\'axe.'},
+34:{h:[[1,'Face caméra. Texte : « ILS SONT DIFFÉRENTS ? »'],[2,'Texte : « NON. »']],
+ c:[[1,'Texte : « VOLONTÉ · TEMPS · MOTIVATION ».'],[4,'Face caméra.'],[6,'Inserts : séance annulée dans l\'agenda, repas rapide, semaine non cochée.','tel'],[9,'Face caméra.'],[12,'Texte : « J\'AI RATÉ » → « JE REPRENDS DEMAIN ».'],[16,'Face caméra.']],t:9,
+ k:['Face caméra, gros plan. « Encore. » et « Et encore. » sur deux coupes rapprochées.','face'],
+ a:'Face caméra, question écrite, puis retour au plan du hook.',
+ m:'Ton direct. Le texte « j\'ai raté → je reprends demain » est la seule animation : garde le reste sobre.'},
+35:{h:[[1,'Face caméra. Texte : « DANS 10 ANS »'],[2,'Split screen : deux versions de toi, même cadrage.']],
+ c:[[1,'Côté gauche : tu repousses — téléphone, canapé.','vie'],[3,'Texte : « LUNDI · LE MOIS PROCHAIN · LE BON MOMENT ».'],[6,'Côté droit : tu y vas quand même.','vie'],[9,'Agenda : 3 séances cochées, puis 3 autres (plan H).','tel'],[12,'Plans de fatigue des deux côtés.','fat'],[15,'Face caméra.'],[17,'Face caméra, gros plan.']],t:6,
+ k:'Face caméra.',
+ a:'Split screen des deux versions, puis retour au plan du hook.',
+ m:'Cadrages identiques des deux côtés, même tenue : seule l\'action change.'},
+36:{h:[[1,'Face caméra, gros plan, même cadrage que la quête 01.'],[2,'Texte : « RETIENS SEULEMENT ÇA ».']],
+ c:[[1,'Les trois phrases écrites, une par coupe.','face'],[4,'Face caméra. Texte : « CONTINUER ».'],[6,'Face caméra.'],[9,'Rushs des 12 semaines : réveil, séance fatiguée, repas préparé, étirements (quête 05).','fat'],[13,'Calendrier qui avance de la semaine 1 à la semaine 12.','tel'],[16,'Face caméra.']],t:9,
+ k:'Devise écrite à l\'écran, face caméra.',
+ a:[[1,'Face caméra.'],[3,'Retour au tout premier plan de la quête 01 (boucle de la série).']],
+ m:'Montage récapitulatif avec les anciens rushs ; finir sur le même plan que la première vidéo. Règle Phase B : ne montre que des semaines réellement tenues.'},
 };
-/* Règle de montage commune aux 36 Reels — sert aussi à colorer la timeline. */
+/* Structure commune aux 36 Reels — sert aussi à colorer la timeline. Chaque phase correspond à une partie du script. */
 const PHASES=[
-  {id:'hook',  from:0,  to:3,  lab:'HOOK',           sub:'Visage + phrase choc + texte énorme.',                          c:'#f08a4b'},
-  {id:'preuve',from:3,  to:10, lab:'PREUVE VISUELLE',sub:'Tu montres le problème au lieu de continuer à parler.',         c:'#f5c86e'},
-  {id:'transf',from:10, to:20, lab:'TRANSFORMATION', sub:'Démonstration, comparaison, B-roll ou mini-histoire.',          c:'#4ed8c8'},
-  {id:'idee',  from:20, to:27, lab:'IDÉE FORTE',     sub:'Retour face caméra, phrase retenable seule.',                   c:'#8fb8ff'},
-  {id:'cta',   from:27, to:30, lab:'CTA / BOUCLE',   sub:'Une phrase courte + retour visuel au début.',                   c:'#b08cff'},
+  {id:'hook',  sh:'HOOK',      lab:'HOOK',           part:'Hook',  sub:'Visage + phrase choc + texte énorme. Les 3 premières secondes décident de tout.', c:'#f08a4b'},
+  {id:'preuve',sh:'PREUVE',    lab:'PREUVE VISUELLE',part:'Corps (le problème)', sub:'Tu montres le problème au lieu de continuer à parler.', c:'#f5c86e'},
+  {id:'transf',sh:'TRANSFO',   lab:'TRANSFORMATION', part:'Corps (le déclic)',   sub:'Démonstration, comparaison, B-roll ou mini-histoire.',  c:'#4ed8c8'},
+  {id:'idee',  sh:'IDÉE FORTE',lab:'IDÉE FORTE',     part:'Chute', sub:'Retour face caméra, phrase retenable seule.',  c:'#8fb8ff'},
+  {id:'cta',   sh:'CTA',       lab:'CTA / BOUCLE',   part:'CTA',   sub:'Une phrase courte + retour visuel au début.', c:'#b08cff'},
 ];
-function phaseAt(sec){
-  for(const ph of PHASES){ if(sec<ph.to)return ph; }
-  return PHASES[PHASES.length-1];
+const PHMAP=Object.fromEntries(PHASES.map(x=>[x.id,x]));
+const WPM_DEFAULT=150;
+/* Mots prononcés (une élision « j'ai » compte pour un mot). */
+function wordCount(t){return (String(t).match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;}
+/* Segment : [ligne de départ, visuel, clés B-roll] — ou une simple chaîne pour un segment unique. */
+function normSegs(x){
+  if(typeof x==='string')return [[1,x]];
+  if(Array.isArray(x)&&typeof x[0]==='string')return [[1,...x]];
+  return Array.isArray(x)?x:[];
 }
-/* Phase d'un segment « 26–30 s » : on prend son milieu, pas son début. */
-function segPhase(t){
-  const m=String(t).match(/([\d.]+)\s*[–-]\s*([\d.]+)/);
-  const a=m?parseFloat(m[1]):(parseFloat(t)||0), b=m?parseFloat(m[2]):a;
-  return phaseAt((a+b)/2);
+/* Plan calculé : chaque segment reçoit les lignes du script qu'il couvre, sa phase et ses secondes estimées. */
+function planFor(p){
+  const f=FILM[p.n]; if(!f)return {segs:[],dur:0,words:0};
+  const rate=(S.wpm||WPM_DEFAULT)/60;
+  const parts=[['h',p.h],['c',p.c],['k',p.concl],['a',p.cta]];
+  const segs=[]; let w=0;
+  parts.forEach(([k,txt])=>{
+    const lines=String(txt).split('\n'), list=normSegs(f[k]);
+    list.forEach((sg,i)=>{
+      const from=sg[0], to=(list[i+1]?list[i+1][0]:lines.length+1);
+      const said=lines.slice(from-1,to-1);
+      const ph=k==='h'?'hook':k==='k'?'idee':k==='a'?'cta':(from<(f.t||1e9)?'preuve':'transf');
+      const nw=said.reduce((a,l)=>a+wordCount(l),0);
+      segs.push({ph,said,v:sg[1],keys:String(sg[2]||'').split(/\s+/).filter(Boolean),w0:w,w1:w+nw});
+      w+=nw;
+    });
+  });
+  segs.forEach(sg=>{sg.t0=Math.round(sg.w0/rate);sg.t1=Math.round(sg.w1/rate);});
+  return {segs,dur:Math.round(w/rate),words:w};
+}
+function phaseDur(plan){
+  const o={};PHASES.forEach(ph=>o[ph.id]=0);
+  plan.segs.forEach(sg=>{o[sg.ph]+=sg.t1-sg.t0;});return o;
 }
 
 /* ====================== SESSION B-ROLL — 90 MINUTES ======================
@@ -1310,7 +1206,7 @@ const BROLL_RULES=[
   'Laisse 2 secondes avant et après chaque mouvement pour faciliter les cuts.',
 ];
 const BROLL=[
-{ico:'🚪',t:'Arrivée / préparation',min:10,q:[3,8,21,24,27,35],
+{ico:'🚪',t:'Arrivée / préparation',min:10,k:'arr',
  n:'Filme ces actions très lentement — elles feront des transitions parfaites.',
  g:[{t:'Plan 1 — Arrivée',i:['3 prises de toi qui arrives devant la salle','De face','De dos','Caméra posée au sol']},
     {t:'Plan 2 — Ouvrir la porte',i:['Gros plan main sur la poignée','Ouverture','Entrée dans la salle, plan large']},
@@ -1318,55 +1214,62 @@ const BROLL=[
     {t:'Plan 4 — Mettre les chaussures',i:['Gros plan lacets','Plan moyen assis','Toi qui te lèves']},
     {t:'Plan 5 — Préparer la gourde',i:['Remplir la gourde','Fermer le bouchon','Boire']},
     {t:'Plan 6 — Mettre les écouteurs',i:['Sortir les écouteurs','Les mettre','Téléphone qui lance la musique']}]},
-{ico:'🤸',t:'Échauffement',min:8,q:[5,17,19,22],
+{ico:'🤸',t:'Échauffement',min:8,k:'ech',
  n:'Filme une mini séquence complète, dans l\'ordre.',
  g:[{t:'Mobilité',i:['Rotations épaules','Rotations hanches','Rotations chevilles','Ouverture de hanches','Fente dynamique']},
     {t:'Activation',i:['Élastique','Band pull-apart','Glute bridge','Quelques squats au poids du corps']},
     {t:'Barre à vide',i:['Prise de barre','Première répétition','Profil','Face','Arrière']},
     {t:'À filmer également',i:['Visage concentré','Respiration','Mains sur la barre','Pieds qui se positionnent']}]},
-{ico:'🏋️',t:'Squat',min:10,q:[1,4,10,19,21,26,33],
- n:'Un des B-rolls les plus importants — c\'est lui qui alimente le plus de quêtes.',
+{ico:'🏋️',t:'Squat',min:10,k:'squat',
+ n:'Un des B-rolls les plus techniques : soigne chaque angle, ces plans servent de preuve visuelle.',
  g:[{t:'Mauvaise version',i:['Une répétition volontairement imparfaite, seulement si tu peux la faire sans risque','Amplitude insuffisante','Mouvement trop rapide, puis tu arrêtes']},
     {t:'Bonne version',i:['Profil','Face 45°','Arrière','Gros plan pieds','Gros plan genoux','Gros plan barre','Gros plan visage','5-6 répétitions propres']},
     {t:'Bonus — progression visuelle',i:['Barre légère','Barre plus lourde','Dernière répétition']}]},
-{ico:'🪨',t:'Soulevé de terre',min:8,q:[7],
+{ico:'🪨',t:'Soulevé de terre',min:8,k:'sdt',
  n:'Plan le plus utile : caméra très basse devant toi, puis une répétition — le rendu est beaucoup plus puissant.',
  g:[{t:'Plans techniques',i:['Pieds','Mains qui attrapent la barre','Dos de profil','Départ','Verrouillage en haut','Barre qui revient au sol']},
     {t:'Plans émotionnels',i:['Inspiration avant la série','Regard concentré','Expiration après la répétition','Mains sur les cuisses après la série']},
     {t:'Plan bas',i:['Caméra posée très bas devant toi + une répétition complète']}]},
-{ico:'💪',t:'Haut du corps',min:12,q:[10,13,22],
+{ico:'💪',t:'Haut du corps',min:12,k:'haut',
  n:'Objectif : constituer une banque de mouvements réutilisable.',
  g:[{t:'Tractions — quête 22',i:['Tentative','Traction assistée','Répétition propre','Descente lente','Gros plan mains']},
     {t:'Pompes — quête 10',i:['Mauvaise exécution','Bonne exécution','Vue latérale','Vue au sol','Gros plan visage']},
     {t:'Rowing — quête 13',i:['Vue arrière','Profil','Gros plan coude','Gros plan dos','Répétition complète']},
     {t:'Développé / autre poussée',i:['Prise de barre ou haltères','Première répétition','Dernière répétition','Remise en place du matériel']}]},
-{ico:'🦵',t:'Jambes / unilatéral',min:7,q:[16],
+{ico:'🦵',t:'Jambes / unilatéral',min:7,k:'jambe',
  n:'Gauche puis droite avec exactement le même cadrage — c\'est ce qui rend les split-screens propres.',
  g:[{t:'Mouvements',i:['Fentes','Bulgarian split squat','Step-up','Extension de jambe','Exercice sur une jambe']},
     {t:'Comparaison',i:['Côté gauche','Côté droit, cadrage identique']}]},
-{ico:'😮‍💨',t:'Fatigue / effort',min:5,q:[3,11,24,27,34,35],
+{ico:'😮‍💨',t:'Fatigue / effort',min:5,k:'fat',
  n:'Plans très courts : 1 à 2 secondes chacun. Ce sont eux qui donnent de la vie aux montages storytelling.',
  g:[{t:'À filmer volontairement',i:['Toi qui respires fort','Mains sur les genoux','Sueur','Boire de l\'eau','T\'asseoir sur un banc','Regarder le chrono','Regarder ton programme','Fermer les yeux quelques secondes','Reprendre ton souffle']}]},
-{ico:'📱',t:'Téléphone / agenda',min:8,q:[2,3,6,12,14,20,23,25,29,30,33],
- n:'C\'est ton B-roll narratif — il sert dans un tiers des quêtes.',
+{ico:'📱',t:'Téléphone / agenda',min:8,k:'tel',
+ n:'C\'est ton B-roll narratif : l\'écran du téléphone raconte l\'histoire pendant que tu parles.',
  g:[{t:'Les 9 plans',i:['A — Agenda vide','B — Tu crées « SPORT — 12:00 »','C — Notification du rendez-vous','D — Minuteur 45:00','E — Minuteur 3:00','F — Tu poses ton téléphone loin de toi','G — Tu notes une séance','H — Tu coches une séance terminée','I — Tu regardes ton calendrier']}]},
-{ico:'🎒',t:'Sac / routine',min:5,q:[8,29],
+{ico:'🎒',t:'Sac / routine',min:5,k:'sac',
  n:'Tout en gros plan. Ces plans sont ultra-réutilisables.',
  g:[{t:'Préparation',i:['Ouvrir le sac','Mettre une paire de chaussures','Mettre une serviette','Mettre une gourde','Mettre des écouteurs','Fermer le sac']},
     {t:'Départ',i:['Prendre le sac','Poser le sac près de la porte','Prendre les clés','Sortir']}]},
-{ico:'🪞',t:'Miroir / progression',min:5,q:[18,26,28,32,35],
+{ico:'🪞',t:'Miroir / progression',min:5,k:'mir',
  n:'Trouve un cadrage que tu peux reproduire exactement, puis refais le même plan plus tard dans le défi : l\'avant/après sera bien plus crédible qu\'une photo transformation random.',
  g:[{t:'Cadrage à mémoriser',i:['Toi devant le miroir','Profil','Face','Dos']},
     {t:'Détails',i:['Regard dans le miroir','Ajuster ton t-shirt','Regarder tes bras / épaules','Regarder ton physique']}]},
-{ico:'🚶',t:'Plans « vie réelle »',min:7,q:[11,24,27,35],
+{ico:'🚶',t:'Plans « vie réelle »',min:7,k:'vie',
  n:'Ces plans permettent de montrer « je n\'avais pas envie → j\'y suis allé quand même » au lieu de simplement le dire.',
  g:[{t:'Chez toi',i:['Préparer ton sac','Mettre tes chaussures','Regarder l\'heure','Hésiter avant de partir','Prendre tes clés']},
     {t:'Dehors',i:['Marcher vers la salle','Traverser la rue','Entrer dans le bâtiment']},
     {t:'Retour',i:['Ouvrir la porte chez toi','Poser le sac','Boire','T\'asseoir']}]},
-{ico:'🎙️',t:'Plans face caméra',min:10,q:[25,31,34],
+{ico:'🎙️',t:'Plans face caméra',min:10,k:'face',
  n:'À faire en fin de session, quand tu es chaud. Trépied, même lumière, même cadrage. Chaque phrase est un rush indépendant — ne les enchaîne pas comme un discours, marque une pause entre chaque.',
  g:[{t:'Phrases seules, sans introduction',i:['« Tu n\'as probablement pas besoin de plus de motivation. »','« Tu as besoin d\'un système. »','« Faire 30 minutes vaut mieux que ne rien faire. »','« Tu n\'as pas besoin d\'être parfait. »','« Tu dois simplement recommencer. »','« Ton futur toi va te remercier. »','« La discipline commence quand la motivation disparaît. »','« Les résultats arrivent avant que tu puisses les voir. »']}]},
 ];
+/* Quêtes servies par chaque bloc : déduites des plans de tournage (plus de liste à tenir à la main). */
+BROLL.forEach(b=>{b.q=[];});
+Object.keys(FILM).forEach(n=>['h','c','k','a'].forEach(k=>normSegs(FILM[n][k]).forEach(sg=>
+  String(sg[2]||'').split(/\s+/).filter(Boolean).forEach(key=>{
+    const b=BROLL.find(x=>x.k===key);if(b&&!b.q.includes(+n))b.q.push(+n);}))));
+BROLL.forEach(b=>b.q.sort((x,y)=>x-y));
+
 /* Les 15 plans de secours — 3 prises chacun = 45 rushs exploitables partout. */
 const FALLBACKS=[
   ['👟','Mettre tes chaussures'],['🎒','Fermer ton sac'],['🚪','Ouvrir une porte'],
@@ -1394,7 +1297,7 @@ function defaultState(){
   const steps={};
   POSTS.forEach(p=>steps[p.n]={script:false,prod:false,mont:false,pub:false});
   return {steps, startDate:'', soundOn:true, lastLevel:1, filters:{p:null,f:null,todo:false}, open:{}, rewards:{}, focus:null,
-          broll:{}, bfall:{}};
+          broll:{}, bfall:{}, wpm:WPM_DEFAULT};
 }
 let S=load();
 /* Fusionne une sauvegarde (localStorage ou JSON importé) sur l'état par défaut.
@@ -1408,21 +1311,34 @@ function merge(raw){
     Object.keys(raw.steps).forEach(k=>{const n=Number(k)-36;if(n>=1&&n<=36)mig[n]=raw.steps[k];});
     raw={...raw,steps:mig,open:{}};
   }
-  const steps=d.steps; // à capturer avant l'Object.assign, qui écrase d.steps par ceux de la sauvegarde
-  const out=Object.assign(d,raw);
-  out.steps=steps;
+  /* Liste blanche : on ne reprend que les clés connues, chacune vérifiée (un JSON importé peut contenir n'importe quoi). */
+  const out=d, isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
   POSTS.forEach(p=>{
-    const src=(raw.steps&&raw.steps[p.n])||{};
-    STEPS.forEach(s=>{steps[p.n][s.id]=!!src[s.id];});
+    const src=(isObj(raw.steps)&&isObj(raw.steps[p.n]))?raw.steps[p.n]:{};
+    STEPS.forEach(s=>{out.steps[p.n][s.id]=!!src[s.id];});
+    if(out.steps[p.n].pub)STEPS.forEach(s=>{out.steps[p.n][s.id]=true;}); // publié ⇒ étapes précédentes faites (cf. toggleStep)
   });
-  out.filters=Object.assign({p:null,f:null,todo:false},raw.filters||{});
-  out.open=raw.open&&typeof raw.open==='object'?raw.open:{};
-  out.rewards=raw.rewards&&typeof raw.rewards==='object'?raw.rewards:{};
+  out.startDate=(typeof raw.startDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.startDate))?raw.startDate:'';
+  out.soundOn=raw.soundOn!==false;
+  const ll=Math.round(Number(raw.lastLevel));
+  out.lastLevel=(ll>=1&&ll<=LEVELS.length)?ll:1;
+  const rf=isObj(raw.filters)?raw.filters:{};
+  out.filters={p:PMAP[rf.p]?rf.p:null, f:(rf.f==='reel'||rf.f==='carr')?rf.f:null, todo:rf.todo===true};
+  out.open={};
+  if(isObj(raw.open))Object.keys(raw.open).forEach(k=>{const n=Number(k);if(n>=1&&n<=36&&raw.open[k])out.open[n]=true;});
+  out.rewards={};
+  if(isObj(raw.rewards))Object.keys(raw.rewards).forEach(k=>{
+    const n=Number(k),v=raw.rewards[k];
+    if(n>=1&&n<=LEVELS.length&&typeof v==='string'&&v.trim())out.rewards[n]=v.trim().slice(0,200);
+  });
   const f=Number(raw.focus);
   out.focus=(f>=1&&f<=36)?f:null;
-  out.broll=raw.broll&&typeof raw.broll==='object'?raw.broll:{};
+  const wpm=Math.round(Number(raw.wpm));
+  out.wpm=(wpm>=80&&wpm<=260)?wpm:WPM_DEFAULT;
+  out.broll={};
+  if(isObj(raw.broll))Object.keys(raw.broll).forEach(k=>{if(/^\d+-\d+-\d+$/.test(k)&&raw.broll[k])out.broll[k]=true;});
   out.bfall={};
-  if(raw.bfall&&typeof raw.bfall==='object'){
+  if(isObj(raw.bfall)){
     FALLBACKS.forEach((x,i)=>{const v=Math.round(Number(raw.bfall[i])||0);if(v>0)out.bfall[i]=Math.min(3,v);});
   }
   return out;
@@ -1460,14 +1376,21 @@ function totalXP(){
 function pubCount(){return POSTS.filter(p=>isPub(p.n)).length;}
 function fmt(n){return Number(n||0).toLocaleString('fr-FR')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function currentWeek(){
+/* Nombre de jours calendaires écoulés depuis la date de début (null si absente/invalide).
+   Calcul minuit-à-minuit arrondi : insensible au changement d'heure (une journée de 23 h ou 25 h compte pour 1). */
+function daysSinceStart(){
   if(!S.startDate)return null;
   const st=new Date(S.startDate+'T00:00:00');
   if(isNaN(st))return null;
-  const diff=Math.floor((Date.now()-st.getTime())/86400000);
-  if(diff<0)return null;
+  const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  return Math.round((today-st)/86400000);
+}
+function currentWeek(){
+  const diff=daysSinceStart();
+  if(diff==null||diff<0)return null;
   return Math.min(12,Math.floor(diff/7)+1);
 }
+function challengeOver(){const d=daysSinceStart();return d!=null&&d>=84;}
 /* rang de pilier selon % publié */
 function pillarRank(done,target){
   const r=done/target;
@@ -1476,7 +1399,19 @@ function pillarRank(done,target){
 }
 
 /* ====================== RENDER ====================== */
-function render(){renderDashboard();renderFocus();renderBroll();renderQuests();renderProgression();save();checkLevelUp();}
+/* Rendu à la demande : seul l'écran visible est reconstruit (les autres le sont quand on les ouvre, via showScreen).
+   Avant, chaque clic reconstruisait les 5 écrans, dont la session B-roll (144 lignes) et les 36 cartes de quêtes. */
+const RENDERERS={dashboard:()=>renderDashboard(),focus:()=>renderFocus(),broll:()=>renderBroll(),
+                 quests:()=>renderQuests(),progression:()=>renderProgression()};
+let curScreen='dashboard';
+function render(){keepFocus(()=>{const r=RENDERERS[curScreen];if(r)r();});save();checkLevelUp();}
+/* Les écrans sont reconstruits en innerHTML : sans ça, l'élément qu'on vient d'activer au clavier perdait le focus. */
+function keepFocus(fn){
+  const a=document.activeElement, oc=a&&a!==document.body&&a.getAttribute?a.getAttribute('onclick'):null;
+  fn();
+  if(oc){const el=[...document.querySelectorAll('[onclick]')].find(e=>e.getAttribute('onclick')===oc);
+    if(el&&el!==a)el.focus({preventScroll:true});}
+}
 
 let _xpShown=null;
 function animXP(el,to){
@@ -1552,7 +1487,7 @@ function renderDashboard(){
 
   // semaine en cours
   const cw=currentWeek();
-  document.getElementById('d-weekid').textContent=cw?('· semaine '+cw+' / 12'):'· définis ta date de début (onglet Système)';
+  document.getElementById('d-weekid').textContent=cw?('· semaine '+cw+' / 12'+(challengeOver()?' — 12 semaines écoulées':'')):'· définis ta date de début (onglet Système)';
   const wk=cw?weekPosts(cw):weekPosts(1);
   const shown=cw||1;
   document.getElementById('d-week').innerHTML=
@@ -1586,7 +1521,7 @@ function renderDashboard(){
   const xs=[];for(let w=1;w<=12;w++)xs.push(weekXP(w));
   const max=Math.max(50,...xs);
   document.getElementById('d-chart').innerHTML=xs.map((v,i)=>
-    `<div class="b" style="height:${Math.max(2,v/max*100)}%" title="Semaine ${i+1} : ${fmt(v)} XP"><span>S${i+1}</span></div>`).join('');
+    `<div class="b" style="height:${Math.max(2,v/max*100)}%" title="Semaine ${i+1} : ${fmt(v)} XP">${v?`<em>${fmt(v)}</em>`:''}<span>S${i+1}</span></div>`).join('');
 }
 
 /* ====================== TOURNAGE (une seule quête à l'écran) ====================== */
@@ -1601,30 +1536,42 @@ function openFocus(n){
   save();showScreen('focus');
   scrollTo({top:0,behavior:'smooth'});
 }
-function focusStep(n){S.focus=n;save();renderFocus();}
-function filmPlan(n){return FILM[n]||{p:[],m:''};}
+function focusStep(n){S.focus=n;save();keepFocus(renderFocus);}
 /* Texte du plan de tournage, prêt à coller dans tes notes. */
 function filmText(p){
-  const f=filmPlan(p.n);
+  const pl=planFor(p), f=FILM[p.n]||{};
   return [`QUÊTE ${String(p.n).padStart(2,'0')} — ${p.s} · Semaine ${p.w} · ${DAYS[p.d]}`,
-    '',`HOOK : ${p.h}`,'','PLAN DE TOURNAGE',
-    ...f.p.map(x=>`${x[0]} — ${x[1]}`),
-    '',`Montage : ${f.m}`,'',`Prod : ${p.prod}`].join('\n');
+    `Durée estimée : ≈ ${pl.dur} s (${pl.words} mots à ${S.wpm||WPM_DEFAULT} mots/min, pauses non comptées)`,
+    '','PLAN DE TOURNAGE',
+    ...pl.segs.map(sg=>`${sg.t0}–${sg.t1} s · ${PHMAP[sg.ph].lab}\n  Tu dis : « ${sg.said.join(' ')} »\n  Tu montres : ${sg.v}`),
+    '',`Montage : ${f.m||''}`,'',`Prod : ${p.prod}`].join('\n');
 }
+/* Recalibrage : tu chronomètres ta lecture de cette quête, on en déduit ton débit réel (pauses comprises). */
+function calibrate(n,sec){
+  const p=POSTS.find(x=>x.n===n), v=Number(String(sec).replace(',','.'));
+  if(!p||!(v>0))return;
+  const w=planFor(p).words, wpm=Math.round(w*60/v);
+  if(wpm<80||wpm>260){toast(`Débit calculé ${wpm} mots/min : valeur hors plage (80–260), vérifie ton chrono.`);return;}
+  S.wpm=wpm;save();keepFocus(renderFocus);toast(`Débit recalibré : ${wpm} mots/min (${w} mots en ${v} s). Toutes les timelines sont mises à jour.`);
+}
+function resetWpm(){S.wpm=WPM_DEFAULT;save();renderFocus();toast('Débit remis à '+WPM_DEFAULT+' mots/min.');}
 function renderFocus(){
   const p=focusPost(); if(!p)return;
-  const pl=PMAP[p.p], f=filmPlan(p.n), st=S.steps[p.n];
+  const pl=PMAP[p.p], f=FILM[p.n]||{m:''}, st=S.steps[p.n], plan=planFor(p), pd=phaseDur(plan), wpm=S.wpm||WPM_DEFAULT;
   const idx=POSTS.indexOf(p), prev=POSTS[idx-1], nx=POSTS[idx+1];
   const nq=nextQuest();
   const isNext=!!nq&&nq.n===p.n;
 
-  const timeline=f.p.map(seg=>{
-    const ph=segPhase(seg[0]);
+  const timeline=plan.segs.map(sg=>{
+    const ph=PHMAP[sg.ph];
+    const chips=sg.keys.map(k=>{const i=BROLL.findIndex(b=>b.k===k);return i<0?'':
+      `<button class="ql" onclick="gotoBroll(${i})" title="Bloc B-roll ${i+1}">${BROLL[i].ico} ${esc(BROLL[i].t)}</button>`;}).join('');
     return `<div class="tlrow" style="--pc:${ph.c}">
-      <div class="tlt">${esc(seg[0])}<span class="tlph">${ph.lab}</span></div>
-      <div class="tld">${esc(seg[1])}</div>
+      <div class="tlt">${sg.t0}–${sg.t1} s<span class="tlph" title="${ph.lab}">${ph.sh}</span></div>
+      <div class="tld"><span class="tlsay">« ${esc(sg.said.join('\n'))} »</span>${esc(sg.v)}${chips?`<div class="tlchips">${chips}</div>`:''}</div>
     </div>`;
   }).join('');
+  const over=plan.dur>45;
 
   document.getElementById('focus-body').innerHTML=`
   <div class="fnav">
@@ -1643,20 +1590,27 @@ function renderFocus(){
       ${pillarTag(p.p)}${fmtTag(p.f)}${statusTag(p.n)}
     </div>
     <div class="ftitle">${esc(p.s)}</div>
-    <div class="fhook"><span class="hl">HOOK — 3 PREMIÈRES SECONDES · DIT ET ÉCRIT</span>${esc(p.h)}</div>
+    <div class="fhook"><span class="hl">HOOK · DIT ET ÉCRIT — LA 1ʳᵉ PHRASE SE JOUE DANS LES 3 PREMIÈRES SECONDES</span>${esc(p.h)}</div>
     <div class="fsteps">
-      ${STEPS.map(s=>`<button class="stepbtn ${st[s.id]?'on':''} ${s.id==='pub'?'pub':''}" onclick="toggleStep(${p.n},'${s.id}')">${s.lab} +${s.xp}</button>`).join('')}
+      ${STEPS.map(s=>`<button class="stepbtn ${st[s.id]?'on':''} ${s.id==='pub'?'pub':''}" aria-pressed="${!!st[s.id]}" onclick="toggleStep(${p.n},'${s.id}')">${s.lab} +${s.xp}</button>`).join('')}
       <span class="qxp" style="margin-left:6px">${postXP(p.n)} / 100 XP</span>
     </div>
   </div>
 
   <div class="panel" style="margin-bottom:16px">
-    <h3>🎬 Plan de tournage <span class="dim" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:12px">— 9:16 · 30 s · sous-titres incrustés</span></h3>
-    <div class="fbar">${PHASES.map(ph=>`<i style="width:${(ph.to-ph.from)/30*100}%;background:${ph.c}"></i>`).join('')}</div>
-    <div class="fleg">${PHASES.map(ph=>`<span><b style="background:${ph.c}"></b>${ph.lab}</span>`).join('')}</div>
+    <h3>🎬 Plan de tournage <span class="dim" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:12px">— 9:16 · ≈ ${plan.dur} s estimées · sous-titres incrustés</span>
+      ${over?'<span class="tag enc" title="Ta règle de montage (onglet Système) : 15-30 s, 45 s max">&gt; 45 s</span>':''}</h3>
+    <div class="fdur">
+      <span><b>${plan.words}</b> mots ÷ <b>${wpm}</b> mots/min × 60 = <b>≈ ${plan.dur} s</b>${wpm===WPM_DEFAULT?' <span class="dim">(débit par défaut, hypothèse à vérifier)</span>':' <span class="dim">(ton débit mesuré)</span>'}</span>
+      <label>Chrono réel de ce script : <input type="number" min="5" max="300" step="1" inputmode="decimal" placeholder="s" aria-label="Durée chronométrée en secondes" onchange="calibrate(${p.n},this.value)"> s</label>
+      ${wpm!==WPM_DEFAULT?'<button class="btn ghost sm" onclick="resetWpm()">Débit par défaut</button>':''}
+    </div>
+    ${over?`<div class="note" style="margin:0 0 12px">Ce script dépasse les 45 s de ta règle de montage. Options : accélérer le débit au montage (coupes des pauses), raccourcir le corps, ou assumer un format long pour cette quête.</div>`:''}
+    <div class="fbar">${PHASES.map(ph=>`<i style="width:${plan.dur?(pd[ph.id]/plan.dur*100):20}%;background:${ph.c}" title="${ph.lab} ≈ ${pd[ph.id]} s"></i>`).join('')}</div>
+    <div class="fleg">${PHASES.map(ph=>`<span><b style="background:${ph.c}"></b>${ph.lab} ${pd[ph.id]} s</span>`).join('')}</div>
     <div class="tl">${timeline||'<div class="dim">Pas de plan détaillé pour cette quête.</div>'}</div>
     ${f.m?`<div class="fmont" style="margin-top:14px"><b>Montage :</b> ${esc(f.m)}</div>`:''}
-    ${(()=>{const br=brollFor(p.n);return br.length?`<div class="qlinks"><span class="qlab">B-roll utile</span>${
+    ${(()=>{const br=brollFor(p.n);return br.length?`<div class="qlinks"><span class="qlab">Tous les B-rolls de cette quête</span>${
       br.map(x=>`<button class="ql" onclick="gotoBroll(${x.i})">${x.b.ico} ${esc(x.b.t)}</button>`).join('')}</div>`:'';})()}
     <div class="row" style="margin-top:14px;gap:8px">
       <button class="btn ghost sm" onclick="copyFilm(${p.n})">⧉ Copier le plan de tournage</button>
@@ -1678,9 +1632,9 @@ function renderFocus(){
   </div>
 
   <div class="panel">
-    <h3>Structure des 30 secondes <span class="dim" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:12px">— la signature visuelle des 36</span></h3>
+    <h3>Structure du Reel <span class="dim" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:12px">— la signature visuelle des 36, durées de cette quête</span></h3>
     <div class="rulegrid">${PHASES.map(ph=>`<div class="rulecard" style="--pc:${ph.c}">
-      <div class="rt">${ph.from}–${ph.to} s · ${ph.lab}</div><div class="rs">${ph.sub}</div></div>`).join('')}</div>
+      <div class="rt">${ph.lab} · ≈ ${pd[ph.id]} s</div><div class="rs"><b style="color:var(--mut)">${ph.part}.</b> ${ph.sub}</div></div>`).join('')}</div>
   </div>`;
 }
 
@@ -1706,14 +1660,14 @@ function fallDone(){return FALLBACKS.reduce((a,x,i)=>a+((S.bfall[i]||0)>=3?1:0),
 function fallTakes(){return FALLBACKS.reduce((a,x,i)=>a+(S.bfall[i]||0),0);}
 function toggleBroll(k){
   if(S.broll[k])delete S.broll[k]; else {S.broll[k]=true;beep(500);}
-  save();renderBroll();
+  save();keepFocus(renderBroll);
 }
 /* 0 → 1 → 2 → 3 → 0 : le nombre de prises déjà en boîte. */
 function bumpFall(i){
   const v=((S.bfall[i]||0)+1)%4;
   if(v)S.bfall[i]=v; else delete S.bfall[i];
   if(v===3)beep(660); else if(v)beep(440);
-  save();renderBroll();
+  save();keepFocus(renderBroll);
 }
 async function resetBroll(){
   if(await sysConfirm('Décocher toute la session B-roll ? Tes 36 quêtes et ton XP ne sont pas touchés.')){
@@ -1759,7 +1713,7 @@ function renderBroll(){
       ${b.g.map((g,gi)=>`<div class="brgroup">
         <div class="brgt">${esc(g.t)}</div>
         ${g.i.map((x,ii)=>{const k=bi+'-'+gi+'-'+ii;
-          return `<div class="britem ${S.broll[k]?'on':''}" onclick="toggleBroll('${k}')">
+          return `<div class="britem ${S.broll[k]?'on':''}" role="checkbox" tabindex="0" aria-checked="${!!S.broll[k]}" onclick="toggleBroll('${k}')">
             <span class="chk">✓</span><span class="bx">${esc(x)}</span></div>`;}).join('')}
       </div>`).join('')}
       ${b.n?`<div class="brnote">${esc(b.n)}</div>`:''}
@@ -1777,7 +1731,7 @@ function renderBroll(){
       <b style="color:var(--warn)">Avant de commencer — 5 min</b><br>
       ${BROLL_RULES.map(r=>'· '+esc(r)).join('<br>')}
     </div>
-    <div class="dim" style="font-size:12px;margin-top:10px">Les 12 blocs totalisent ${totMin} min de tournage : si tu veux tenir les 90 minutes, coupe dans les 3 prises plutôt que dans les blocs.</div>
+    <div class="dim" style="font-size:12px;margin-top:10px">Au chrono : 5 min de préparation + ${totMin} min de blocs = ${mmss(totMin+5)}. Pour tenir les 90 minutes, coupe dans les 3 prises plutôt que dans les blocs.</div>
     <div class="row" style="margin-top:12px;gap:8px">
       <button class="btn ghost sm" onclick="copyText(brollText(),'Session B-roll copiée.')">⧉ Copier la session</button>
       <button class="btn ghost sm" onclick="resetBroll()">Tout décocher</button>
@@ -1789,7 +1743,7 @@ function renderBroll(){
   <div class="panel" style="margin-bottom:16px">
     <h3>🎬 Les 15 plans de secours <span class="dim" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:12px">— clique pour compter tes prises (3 chacun = 45 rushs)</span></h3>
     <div class="fallgrid">${FALLBACKS.map((f,i)=>{const c=S.bfall[i]||0;
-      return `<div class="fallcard ${c>=3?'full':''}" onclick="bumpFall(${i})">
+      return `<div class="fallcard ${c>=3?'full':''}" role="button" tabindex="0" aria-label="${esc(f[1])} : ${c} prise(s) sur 3" onclick="bumpFall(${i})">
         <span class="fi">${f[0]}</span><span class="fn">${esc(f[1])}</span><span class="fc">${c} / 3</span></div>`;}).join('')}</div>
     <div class="dim" style="font-size:12.5px;margin-top:12px">${fd} / 15 plans complets · ce sont ceux que tu réutiliseras partout.</div>
   </div>
@@ -1845,17 +1799,17 @@ function renderQuests(){
 }
 function qcard(p){
   const pl=PMAP[p.p], st=S.steps[p.n], open=!!S.open[p.n];
-  return `<div class="qcard ${st.pub?'done':''} ${open?'open':''}" style="--c:${pl.c}">
+  return `<div class="qcard ${st.pub?'done':''} ${open?'open':''}" id="q-${p.n}" style="--c:${pl.c}">
     <div class="qhead">
       <span class="qnum">QUÊTE ${String(p.n).padStart(2,'0')}</span>
       <span class="qday">${DAYS[p.d]}</span>
       ${pillarTag(p.p)}${fmtTag(p.f)}
-      <button class="detbtn" onclick="toggleOpen(${p.n})">${open?'Fermer':'Brief'}</button>
+      <button class="detbtn" aria-expanded="${open}" onclick="toggleOpen(${p.n})">${open?'Fermer':'Brief'}</button>
     </div>
     <div class="qsub">${esc(p.s)}</div>
     <div class="qhook">${esc(p.h)}</div>
     <div class="qsteps">${STEPS.map(s=>
-      `<button class="stepbtn ${st[s.id]?'on':''} ${s.id==='pub'?'pub':''}" onclick="toggleStep(${p.n},'${s.id}')">${s.lab} +${s.xp}</button>`).join('')}</div>
+      `<button class="stepbtn ${st[s.id]?'on':''} ${s.id==='pub'?'pub':''}" aria-pressed="${!!st[s.id]}" onclick="toggleStep(${p.n},'${s.id}')">${s.lab} +${s.xp}</button>`).join('')}</div>
     <div class="qfoot"><span class="qxp">${postXP(p.n)} / 100 XP</span>${statusTag(p.n)}</div>
     <div class="qdetail">
       <span class="dlab">Corps</span><span style="white-space:pre-line;display:block">${esc(p.c)}</span>
@@ -1891,28 +1845,37 @@ function copyText(txt,msg){
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(done,fallback);
   else fallback();
 }
-function toggleOpen(n){S.open[n]=!S.open[n];renderQuests();save();}
+function toggleOpen(n){S.open[n]=!S.open[n];keepFocus(renderQuests);save();}
 function setFilter(k,v){
   if(k==='p')S.filters.p=(S.filters.p===v?null:v);
-  renderQuests();save();
+  keepFocus(renderQuests);save();
 }
 function gotoQuest(n){
+  const p=POSTS.find(x=>x.n===n);if(!p)return;
+  /* Un filtre actif pouvait masquer la quête : le bouton ne faisait alors rien. On lève ceux qui la cachent. */
+  if(S.filters.p&&S.filters.p!==p.p)S.filters.p=null;
+  if(S.filters.f&&S.filters.f!==p.f)S.filters.f=null;
+  if(S.filters.todo&&isPub(n))S.filters.todo=false;
+  S.open[n]=true;save();
   showScreen('quests');
-  S.open[n]=true;renderQuests();save();
   setTimeout(()=>{
-    const el=[...document.querySelectorAll('.qnum')].find(e=>e.textContent==='QUÊTE '+String(n).padStart(2,'0'));
-    if(el)el.closest('.qcard').scrollIntoView({behavior:'smooth',block:'center'});
+    const el=document.getElementById('q-'+n);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
   },80);
 }
 function toggleStep(n,id){
   const st=S.steps[n], was=st[id];
+  const xpBefore=postXP(n);
   st[id]=!st[id];
   const s=STEPS.find(x=>x.id===id);
+  /* Un post publié a forcément été scripté, tourné et monté : cocher « Publié » valide les étapes précédentes.
+     Sans ça, une quête publiée seule rapportait 35 XP au lieu des 100 du calibrage (et déclenchait quand même le bonus semaine). */
+  if(id==='pub'&&!was)STEPS.forEach(x=>{st[x.id]=true;});
   if(!was){
     beep(id==='pub'?660:440);
     if(id==='pub'){
       const p=POSTS.find(x=>x.n===n);
-      let msg=`Quête ${String(n).padStart(2,'0')} publiée · +${s.xp} XP`;
+      let msg=`Quête ${String(n).padStart(2,'0')} publiée · +${postXP(n)-xpBefore} XP`;
       if(weekCleared(p.w))msg+=` · SEMAINE ${p.w} CLAIRE +${XP_WEEK} XP`;
       const m=MONTHS.find(mm=>mm.weeks.includes(p.w));
       if(m&&monthCleared(m.n))msg+=` · DONJON M${m.n} CLEARED +${XP_MONTH} XP`;
@@ -1965,12 +1928,24 @@ function renderProgression(){
 
 /* ====================== NAV / TOAST / LEVEL UP / SON ====================== */
 function showScreen(s){
+  if(!document.getElementById('screen-'+s))return;
+  curScreen=s;
   document.querySelectorAll('.screen').forEach(e=>e.classList.remove('active'));
   document.getElementById('screen-'+s).classList.add('active');
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.s===s));
-  if(s==='focus')renderFocus();
-  if(s==='broll')renderBroll();
+  document.querySelectorAll('nav button').forEach(b=>{
+    const on=b.dataset.s===s;b.classList.toggle('active',on);
+    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  const r=RENDERERS[s];if(r)r();
 }
+/* Éléments cliquables qui ne sont pas des <button> (lignes B-roll, plans de secours, « Prochaine quête ») :
+   activables au clavier avec Entrée ou Espace. */
+addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const t=e.target;
+  if(!t||!t.matches||!t.matches('[role="button"],[role="checkbox"]')||t.tagName==='BUTTON')return;
+  e.preventDefault();t.click();
+});
 document.getElementById('nav').addEventListener('click',e=>{
   const b=e.target.closest('button');if(b&&b.dataset.s)showScreen(b.dataset.s);
 });
@@ -2005,6 +1980,7 @@ function checkLevelUp(){
     document.getElementById('lu-sub').textContent='RANG '+lv.rank+' — '+(RANK_TITLES[lv.rank]||'');
     document.getElementById('lu-reward').textContent='Récompense : '+rewardFor(lv.level);
     const lp=document.getElementById('lvlup');lp.classList.add('show');
+    setTimeout(()=>document.getElementById('lu-ok').focus(),50);
     beep(880);setTimeout(()=>beep(1100),130);setTimeout(()=>beep(1320),260);
     const box=document.getElementById('lvlup-box');
     box.querySelectorAll('.lu-part').forEach(e=>e.remove());
@@ -2058,6 +2034,7 @@ function beep(f){
   if(!S.soundOn)return;
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
     const o=AC.createOscillator(),g=AC.createGain();
     o.type='sine';o.frequency.value=f;
     g.gain.setValueAtTime(.08,AC.currentTime);
@@ -2080,11 +2057,16 @@ document.querySelectorAll('#screen-quests .fbtn[data-f]').forEach(b=>{
   });
 });
 const gStart=document.getElementById('g-start');
-gStart.addEventListener('change',()=>{S.startDate=gStart.value;save();renderDashboard();renderQuests();});
+gStart.addEventListener('change',()=>{S.startDate=gStart.value;save();toast(S.startDate?'Date de début enregistrée.':'Date de début effacée.');});
 document.getElementById('g-export').onclick=()=>{
   const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='sl_contenu_corentin_hk.json';a.click();URL.revokeObjectURL(a.href);
+  const d=new Date(),ymd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  a.download='sl_contenu_corentin_hk_'+ymd+'.json';
+  /* Lien inséré dans la page + révocation différée : révoquer tout de suite peut annuler le téléchargement sur certains navigateurs. */
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  toast('Sauvegarde exportée ('+a.download+').');
 };
 document.getElementById('g-import').onclick=()=>document.getElementById('g-file').click();
 document.getElementById('g-file').addEventListener('change',e=>{
@@ -2095,14 +2077,14 @@ document.getElementById('g-file').addEventListener('change',e=>{
       const s=JSON.parse(r.result);
       if(!s||typeof s!=='object'||!s.steps)throw 0;
       S=merge(s);
-      gStart.value=S.startDate||'';sndIcon();render();toast('Sauvegarde importée.');
+      _xpShown=null;gStart.value=S.startDate||'';sndIcon();render();toast('Sauvegarde importée.');
     }catch(err){toast('Fichier invalide.');}
   };
   r.readAsText(f);e.target.value='';
 });
 document.getElementById('g-reset').onclick=async()=>{
   if(await sysConfirm('Réinitialiser toute la progression ? Tes 36 quêtes repassent à zéro. Pense à exporter avant.')){
-    S=defaultState();gStart.value='';sndIcon();render();toast('Système réinitialisé.');
+    S=defaultState();_xpShown=null;gStart.value='';sndIcon();render();toast('Système réinitialisé.');
   }
 };
 
@@ -2132,12 +2114,23 @@ document.getElementById('g-reset').onclick=async()=>{
       ctx.fillStyle='rgba('+p.c+','+p.a+')';ctx.fill();
     });
   }
-  function loop(){draw(true);raf=requestAnimationFrame(loop);}
+  /* ~30 images/s au lieu de 60 : les particules bougent de moins d'1 px par image, la différence ne se voit pas,
+     mais chaque image du canvas oblige le navigateur à recalculer le flou (backdrop-filter) de tous les panneaux de verre. */
+  let last=0;
+  function loop(t){
+    raf=requestAnimationFrame(loop);
+    if(t-last<33)return;
+    const steps=last?Math.min(4,Math.round((t-last)/16.7)):1; last=t;
+    for(let i=1;i<steps;i++)parts.forEach(p=>{p.y-=p.v;});
+    draw(true);
+  }
   function apply(){
     if(raf){cancelAnimationFrame(raf);raf=null;}
-    if(calm.matches)draw(false); else loop();
+    last=0;
+    if(calm.matches||document.hidden)draw(false); else raf=requestAnimationFrame(loop);
   }
   calm.addEventListener('change',apply);
+  document.addEventListener('visibilitychange',apply);
   apply();
 })();
 
